@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { canManageEventsAdmin } from "@/lib/admin/eventsAccess";
 import type { AdminEventItem, AdminRecurringSetting, RecurringEventKind } from "@/lib/events/types";
 import { getSupabaseServiceRole } from "@/lib/supabase/service";
+import { getNextBhajanSatsangEvent, getNextMonthlySatsangEvent } from "@/content/site";
 
 const EVENTS_TABLE = "events";
 const RECURRING_TABLE = "recurring_event_settings";
@@ -164,6 +165,7 @@ type RecurringRow = {
   override_event_date: string | null;
   override_event_time: string | null;
   hidden_from_site: boolean;
+  skip_occurrence_date?: string | null;
 };
 
 function timeToAdminInput(t: string | null | undefined): string {
@@ -180,6 +182,8 @@ const defaultRecurringRows = (): AdminRecurringSetting[] => [
     override_event_date: "",
     override_event_time: "",
     hidden_from_site: false,
+    skip_occurrence_date: null,
+    computed_next_iso: null,
   },
   {
     kind: "bhajan_satsang",
@@ -187,6 +191,8 @@ const defaultRecurringRows = (): AdminRecurringSetting[] => [
     override_event_date: "",
     override_event_time: "",
     hidden_from_site: false,
+    skip_occurrence_date: null,
+    computed_next_iso: null,
   },
 ];
 
@@ -198,19 +204,29 @@ export async function listAdminRecurringSettingsAction(): Promise<AdminRecurring
 
   const { data, error } = await sb
     .from(RECURRING_TABLE)
-    .select("kind,use_automatic_next,override_event_date,override_event_time,hidden_from_site");
+    .select(
+      "kind,use_automatic_next,override_event_date,override_event_time,hidden_from_site,skip_occurrence_date",
+    );
 
   if (error) throw new Error(error.message);
   const map = new Map((data as RecurringRow[] | null)?.map((r) => [r.kind, r]) ?? []);
   return base.map((def) => {
     const row = map.get(def.kind);
-    if (!row) return def;
+    const computedNextIso =
+      def.kind === "monthly_satsang"
+        ? getNextMonthlySatsangEvent().dateIso ?? null
+        : getNextBhajanSatsangEvent().dateIso ?? null;
+    if (!row) {
+      return { ...def, computed_next_iso: computedNextIso };
+    }
     return {
       kind: def.kind,
       use_automatic_next: row.use_automatic_next,
       hidden_from_site: row.hidden_from_site,
       override_event_date: row.override_event_date?.trim() ?? "",
       override_event_time: timeToAdminInput(row.override_event_time),
+      skip_occurrence_date: row.skip_occurrence_date?.trim() ?? null,
+      computed_next_iso: computedNextIso,
     };
   });
 }
@@ -221,6 +237,8 @@ type RecurringUpsertPayload = {
   hidden_from_site: boolean;
   override_event_date?: string;
   override_event_time?: string;
+  /** Only when `use_automatic_next`; cleared when manual. */
+  skip_occurrence_date?: string | null;
 };
 
 export async function upsertAdminRecurringSettingAction(input: RecurringUpsertPayload): Promise<void> {
@@ -242,9 +260,35 @@ export async function upsertAdminRecurringSettingAction(input: RecurringUpsertPa
     hidden_from_site: input.hidden_from_site,
     override_event_date: useAuto ? null : dateRaw,
     override_event_time: useAuto ? null : timeNorm,
+    skip_occurrence_date: useAuto ? (input.skip_occurrence_date?.trim() || null) : null,
     updated_at: new Date().toISOString(),
   };
 
   const { error } = await sb.from(RECURRING_TABLE).upsert(row, { onConflict: "kind" });
+  if (error) throw new Error(error.message);
+}
+
+export async function setRecurringSkipOccurrenceAction(input: {
+  kind: RecurringEventKind;
+  /** When true, stores the current automatic next date so the site skips to the following slot. When false, clears. */
+  active: boolean;
+}): Promise<void> {
+  await assertEventsAdmin();
+  const sb = getSupabaseServiceRole();
+  if (!sb) throw new Error("Events are not configured on the server (Supabase).");
+
+  let skipDate: string | null = null;
+  if (input.active) {
+    const computed =
+      input.kind === "monthly_satsang" ? getNextMonthlySatsangEvent() : getNextBhajanSatsangEvent();
+    skipDate = computed.dateIso ?? null;
+    if (!skipDate) throw new Error("Could not resolve the automatic next date.");
+  }
+
+  const { error } = await sb
+    .from(RECURRING_TABLE)
+    .update({ skip_occurrence_date: skipDate, updated_at: new Date().toISOString() })
+    .eq("kind", input.kind);
+
   if (error) throw new Error(error.message);
 }

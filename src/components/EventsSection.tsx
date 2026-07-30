@@ -3,6 +3,8 @@ import {
   events,
   buildBhajanSatsangSiteEventForDate,
   buildMonthlySatsangSiteEventForDate,
+  getBhajanSatsangFollowingAutomaticInstance,
+  getMonthlySatsangFollowingAutomaticInstance,
   getNextMonthlySatsangEvent,
   getNextBhajanSatsangEvent,
   getTempleCalendarEmbedSrc,
@@ -17,20 +19,32 @@ import type { PublishedRecurringSetting } from "@/lib/events/types";
 import { EventPosterCard } from "@/components/EventPosterCard";
 
 function resolveRecurringHomeCard(
-  computed: SiteEventItem,
+  computedAutomatic: SiteEventItem,
   settings: PublishedRecurringSetting | undefined,
   buildManual: (iso: string, time?: string) => SiteEventItem | null,
+  followingAutomatic: (instance: SiteEventItem) => SiteEventItem,
 ): SiteEventItem | null {
-  if (!settings) return computed;
+  if (!settings) return computedAutomatic;
   if (settings.hidden_from_site) return null;
-  if (settings.use_automatic_next) return computed;
-  const iso = settings.override_event_date?.trim();
-  if (!iso) return computed;
-  const t = settings.override_event_time?.trim() || undefined;
-  const manual = buildManual(iso, t);
-  if (!manual) return computed;
-  if (isEventEndedLondon(manual)) return computed;
-  return manual;
+  if (!settings.use_automatic_next) {
+    const iso = settings.override_event_date?.trim();
+    if (!iso) return computedAutomatic;
+    const t = settings.override_event_time?.trim() || undefined;
+    const manual = buildManual(iso, t);
+    if (!manual) return computedAutomatic;
+    if (isEventEndedLondon(manual)) return computedAutomatic;
+    return manual;
+  }
+
+  const skipIso = settings.skip_occurrence_date?.trim();
+  if (
+    skipIso &&
+    computedAutomatic.dateIso &&
+    skipIso === computedAutomatic.dateIso
+  ) {
+    return followingAutomatic(computedAutomatic);
+  }
+  return computedAutomatic;
 }
 
 function isArchivedToPrevious(ev: { dateIso?: string }) {
@@ -61,11 +75,13 @@ export async function EventsSection() {
     getNextMonthlySatsangEvent(),
     recurringSettings.monthly_satsang,
     buildMonthlySatsangSiteEventForDate,
+    getMonthlySatsangFollowingAutomaticInstance,
   );
   const recurringBhajan = resolveRecurringHomeCard(
     getNextBhajanSatsangEvent(),
     recurringSettings.bhajan_satsang,
     buildBhajanSatsangSiteEventForDate,
+    getBhajanSatsangFollowingAutomaticInstance,
   );
   const cardItemsRaw = [
     ...(recurringMonthly ? [recurringMonthly] : []),

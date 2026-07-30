@@ -6,6 +6,7 @@ import {
   deleteAdminEventAction,
   listAdminEventsAction,
   listAdminRecurringSettingsAction,
+  setRecurringSkipOccurrenceAction,
   upsertAdminEventAction,
   upsertAdminRecurringSettingAction,
 } from "@/app/admin/events/eventDataActions";
@@ -20,6 +21,8 @@ const RECURRING_DEFAULTS: AdminRecurringSetting[] = [
     override_event_date: "",
     override_event_time: "",
     hidden_from_site: false,
+    skip_occurrence_date: null,
+    computed_next_iso: null,
   },
   {
     kind: "bhajan_satsang",
@@ -27,6 +30,8 @@ const RECURRING_DEFAULTS: AdminRecurringSetting[] = [
     override_event_date: "",
     override_event_time: "",
     hidden_from_site: false,
+    skip_occurrence_date: null,
+    computed_next_iso: null,
   },
 ];
 
@@ -37,12 +42,12 @@ const RECURRING_HELP: Record<
   monthly_satsang: {
     title: "Next Monthly Satsang",
     description:
-      "Normally the next 1st Sunday at 11:00am (computed automatically). Turn manual control on to set a different next date, or hide the card if this month’s service is cancelled.",
+      "Same card style as other events. The site keeps using the monthly pattern (1st Sunday · 11:00am) automatically. If the next Sunday is cancelled, use “skip this next date”. For a one-off different day, turn off automatic and pick a date — then turn automatic back on when you want the pattern again.",
   },
   bhajan_satsang: {
     title: "Next Bhajan Satsang",
     description:
-      "Normally the next 2nd Saturday at 3:00pm (computed automatically). Override the date or time when it changes, or hide the card temporarily.",
+      "Same idea: automatic 2nd Saturday · 3:00pm. Skip the next slot when it’s cancelled, or set a manual date when the next meeting moves, then return to automatic when you’re ready.",
   },
 };
 
@@ -267,10 +272,25 @@ export function EventsAdminPanel({
         hidden_from_site: r.hidden_from_site,
         override_event_date: r.override_event_date,
         override_event_time: r.override_event_time,
+        skip_occurrence_date: r.use_automatic_next ? r.skip_occurrence_date : null,
       });
       setRecurringRows(await listAdminRecurringSettingsAction());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save recurring settings.");
+    } finally {
+      setRecurringBusyKind(null);
+    }
+  }
+
+  async function toggleRecurringSkip(kind: RecurringEventKind, active: boolean) {
+    setRecurringBusyKind(kind);
+    setError(null);
+    setRecurringLoadError(null);
+    try {
+      await setRecurringSkipOccurrenceAction({ kind, active });
+      setRecurringRows(await listAdminRecurringSettingsAction());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update skip.");
     } finally {
       setRecurringBusyKind(null);
     }
@@ -410,10 +430,10 @@ export function EventsAdminPanel({
         <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-6 shadow-sm sm:p-10">
           <h2 className="font-display text-2xl font-bold text-deep">Recurring home-page cards</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-earth/90">
-            <strong className="text-deep">Monthly Satsang</strong> and{" "}
-            <strong className="text-deep">Bhajan Satsang</strong> still use the same titles, images, and
-            descriptions as today — only the <em>next date shown on the site</em> (or visibility) changes
-            from here. One-off events stay in the list below.
+            These two cards look like the other event posters. Dates usually follow the repeating pattern in
+            code (automatic). From here you can hide a card, skip the <em>current</em> next date when that
+            instance is cancelled, or set a one-off date — then switch back to automatic when the normal
+            pattern applies again.
           </p>
           {recurringLoadError ? (
             <div
@@ -460,16 +480,21 @@ export function EventsAdminPanel({
                         type="checkbox"
                         className="mt-1 h-4 w-4 rounded border-earth/40 text-gold focus:ring-gold"
                         checked={r.use_automatic_next}
-                        onChange={(e) =>
-                          patchRecurringRow(r.kind, { use_automatic_next: e.target.checked })
-                        }
+                        onChange={(e) => {
+                          const on = e.target.checked;
+                          patchRecurringRow(r.kind, {
+                            use_automatic_next: on,
+                            ...(!on ? { skip_occurrence_date: null } : {}),
+                          });
+                        }}
                       />
                       <span>
                         <span className="block text-sm font-semibold text-deep">
-                          Use automatic next date
+                          Automatic next date (recommended)
                         </span>
                         <span className="mt-0.5 block text-xs text-earth/75">
-                          Uncheck to set the exact next date visitors should see.
+                          The website works out the next occurrence from the usual monthly rule. Turn off
+                          only when you need a specific different date on the card.
                         </span>
                       </span>
                     </label>
@@ -503,6 +528,56 @@ export function EventsAdminPanel({
                             Leave blank for the usual time (11:00am monthly · 3:00pm bhajan).
                           </span>
                         </label>
+                      </div>
+                    ) : null}
+
+                    {r.use_automatic_next && r.computed_next_iso ? (
+                      <div className="rounded-lg border border-gold/20 bg-white/60 px-4 py-3 text-sm text-earth">
+                        <p>
+                          <span className="font-semibold text-deep">Automatic next on the site:</span>{" "}
+                          {formatDate(r.computed_next_iso)}
+                        </p>
+                        {r.skip_occurrence_date &&
+                        r.computed_next_iso &&
+                        r.skip_occurrence_date === r.computed_next_iso ? (
+                          <p className="mt-2 text-emerald-900/90">
+                            Visitors are shown the <strong>following</strong> date after this one (this next
+                            slot is treated as cancelled).
+                          </p>
+                        ) : null}
+                        {r.skip_occurrence_date &&
+                        r.computed_next_iso &&
+                        r.skip_occurrence_date !== r.computed_next_iso ? (
+                          <p className="mt-2 text-amber-900/90">
+                            A skip is stored for{" "}
+                            <strong>{formatDate(r.skip_occurrence_date)}</strong>, but that no longer
+                            matches the automatic next date (the schedule has moved on). Clear the skip to
+                            tidy up.
+                          </p>
+                        ) : null}
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {r.skip_occurrence_date &&
+                          r.computed_next_iso &&
+                          r.skip_occurrence_date === r.computed_next_iso ? (
+                            <button
+                              type="button"
+                              disabled={saving || busy}
+                              onClick={() => void toggleRecurringSkip(r.kind, false)}
+                              className="rounded-full border border-earth/25 bg-white px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep disabled:opacity-60"
+                            >
+                              Clear skip
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={saving || busy}
+                              onClick={() => void toggleRecurringSkip(r.kind, true)}
+                              className="rounded-full border border-gold/40 bg-gold/15 px-4 py-2 text-sm font-semibold text-deep transition hover:bg-gold/25 disabled:opacity-60"
+                            >
+                              Next occurrence cancelled — show the one after
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ) : null}
                   </div>

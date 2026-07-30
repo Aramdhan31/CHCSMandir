@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatLondonDateLong, londonCalendarYear } from "@/lib/londonCalendar";
 import { visit } from "@/content/site";
 
@@ -38,6 +38,19 @@ export function MembershipPayForm() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Client-only so static/SSR HTML cannot freeze yesterday’s (or build-time) date. */
+  const [londonToday, setLondonToday] = useState<string | null>(null);
+  const [membershipYear, setMembershipYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => {
+      setLondonToday(formatLondonDateLong());
+      setMembershipYear(londonCalendarYear());
+    };
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const paymentUrl = visit.membershipPaymentUrl;
 
@@ -299,24 +312,28 @@ export function MembershipPayForm() {
               <div className="rounded-md border border-earth/15 bg-parchment-muted/40 px-2.5 py-2 text-[0.7rem] leading-snug text-earth sm:px-3 sm:py-2.5 sm:text-sm">
                 <p className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 lg:hidden">
                   <span className={labelInlineClass}>London today</span>
-                  <span className="font-medium text-deep">{formatLondonDateLong()}</span>
+                  <span className="font-medium text-deep">
+                    {londonToday ?? "…"}
+                  </span>
                   <span className="text-gold/45" aria-hidden>
                     ·
                   </span>
                   <span className={labelInlineClass}>Year</span>
-                  <span className="tabular-nums font-semibold text-earth/80">{londonCalendarYear()}</span>
+                  <span className="tabular-nums font-semibold text-earth/80">
+                    {membershipYear ?? "…"}
+                  </span>
                 </p>
                 <div className="hidden space-y-2 lg:block">
                   <p>
                     <span className={labelClass}>Today&apos;s date (London)</span>
                     <span className="mt-1 block font-medium leading-snug text-deep">
-                      {formatLondonDateLong()}
+                      {londonToday ?? "…"}
                     </span>
                   </p>
                   <p className="border-t border-gold/10 pt-2">
                     <span className={labelClass}>Membership year</span>
                     <span className="mt-1 block tabular-nums text-lg font-semibold text-earth/70">
-                      {londonCalendarYear()}
+                      {membershipYear ?? "…"}
                     </span>
                     <span className="mt-0.5 block text-[0.65rem] leading-snug text-earth/65">
                       UK calendar year for today (Europe/London).

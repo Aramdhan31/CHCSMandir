@@ -310,6 +310,33 @@ export function buildBhajanSatsangSiteEventForDate(
   };
 }
 
+/**
+ * The automatic next instance after `instance` (same rules as {@link getNextMonthlySatsangEvent}).
+ * Used when the committee cancels the current “next” Sunday but the pattern continues.
+ */
+export function getMonthlySatsangFollowingAutomaticInstance(instance: SiteEventItem): SiteEventItem {
+  if (!instance.dateIso) return instance;
+  const p = parseIsoDateForEvent(instance.dateIso);
+  if (!p) return instance;
+  const sunday = utcNoonDate(p.y, p.monthIndex0, p.d);
+  const mondayAfter = new Date(sunday.getTime());
+  mondayAfter.setUTCDate(mondayAfter.getUTCDate() + 1);
+  return getNextMonthlySatsangEvent(mondayAfter);
+}
+
+/**
+ * The automatic next instance after `instance` (same rules as {@link getNextBhajanSatsangEvent}).
+ */
+export function getBhajanSatsangFollowingAutomaticInstance(instance: SiteEventItem): SiteEventItem {
+  if (!instance.dateIso) return instance;
+  const p = parseIsoDateForEvent(instance.dateIso);
+  if (!p) return instance;
+  const secondSat = utcNoonDate(p.y, p.monthIndex0, p.d);
+  const anchor = new Date(secondSat.getTime());
+  anchor.setUTCDate(anchor.getUTCDate() + 2);
+  return getNextBhajanSatsangEvent(anchor);
+}
+
 export const events = {
   sectionTitle: "Upcoming events",
   /** Shown beside the section title while dated event cards are not on the site yet */

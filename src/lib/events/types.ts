@@ -19,6 +19,11 @@ export type PublishedRecurringSetting = {
   override_event_date: string | null;
   override_event_time: string | null;
   hidden_from_site: boolean;
+  /**
+   * When this matches the **automatic** next `dateIso`, the site shows the following occurrence instead.
+   * Stops applying automatically once the schedule moves on (no longer equal).
+   */
+  skip_occurrence_date: string | null;
 };
 
 export type AdminRecurringSetting = {
@@ -29,5 +34,9 @@ export type AdminRecurringSetting = {
   /** `HH:MM` for form; empty = use default (11:00 / 15:00) */
   override_event_time: string;
   hidden_from_site: boolean;
+  /** Set from admin: skip this automatic next date (must match current automatic next to apply). */
+  skip_occurrence_date: string | null;
+  /** Hint from server: automatic next ISO date (ignores skip / manual). */
+  computed_next_iso: string | null;
 };
 

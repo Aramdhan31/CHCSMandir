@@ -87,6 +87,7 @@ type RecurringRow = {
   override_event_date: string | null;
   override_event_time: string | null;
   hidden_from_site: boolean;
+  skip_occurrence_date?: string | null;
 };
 
 function rowToPublishedRecurring(row: RecurringRow): PublishedRecurringSetting {
@@ -95,6 +96,7 @@ function rowToPublishedRecurring(row: RecurringRow): PublishedRecurringSetting {
     override_event_date: row.override_event_date,
     override_event_time: row.override_event_time,
     hidden_from_site: row.hidden_from_site,
+    skip_occurrence_date: row.skip_occurrence_date ?? null,
   };
 }
 
@@ -110,7 +112,7 @@ export async function fetchPublishedRecurringSettings(): Promise<
 
   const { data, error } = await sb
     .from("recurring_event_settings")
-    .select("kind,use_automatic_next,override_event_date,override_event_time,hidden_from_site");
+    .select("kind,use_automatic_next,override_event_date,override_event_time,hidden_from_site,skip_occurrence_date");
 
   if (error || !data) return {};
 

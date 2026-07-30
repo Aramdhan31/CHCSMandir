@@ -21,7 +21,7 @@ function part(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTyp
   return parts.find((p) => p.type === type)?.value ?? "";
 }
 
-/** e.g. "Tuesday 12 May 2026" — stable on server and browser (no ICU comma differences). */
+/** e.g. "Thursday 30 July 2026" — stable on server and browser (no ICU comma differences). */
 export function formatLondonDateLong(now = new Date()): string {
   const p = londonDateLongFormatter.formatToParts(now);
   return `${part(p, "weekday")} ${part(p, "day")} ${part(p, "month")} ${part(p, "year")}`;
