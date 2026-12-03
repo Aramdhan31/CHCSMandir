@@ -33,8 +33,8 @@ export const brand = {
 export const hero = {
   eyebrow: "Welcome",
   /** Full line for metadata / accessibility; hero displays `titleLines` on two lines. */
-  title: "Welcome to Caribbean Hindu Cultural Society",
-  titleLines: ["Welcome to Caribbean", "Hindu Cultural Society"] as const,
+  title: "Caribbean Hindu Cultural Society",
+  titleLines: ["Caribbean Hindu", "Cultural Society"] as const,
   quote:
     "You are what you believe in — you become that which you believe you can become.",
   quoteCitation: "Bhagavad Gita 17.3",

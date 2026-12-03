@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   queueScrollToElement,
   scrollBehaviorPreference,
@@ -34,7 +34,31 @@ export function SiteHeader() {
   const pathname = usePathname();
   const navName = splitNameForNav(site.nameFull);
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
   const closeMenu = () => setOpen(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeight = () => {
+      // Closed-menu bar only — mobile drawer should not inflate the hero viewport.
+      const row = el.querySelector<HTMLElement>("[data-site-header-bar]");
+      const padTop = Number.parseFloat(getComputedStyle(el).paddingTop) || 0;
+      const barH = (row ?? el).getBoundingClientRect().height;
+      const h = Math.ceil(barH + padTop);
+      document.documentElement.style.setProperty("--site-header-height", `${h}px`);
+    };
+
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    window.addEventListener("resize", syncHeight);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, [open]);
 
   const onHashNav = (
     e: MouseEvent<HTMLAnchorElement>,
@@ -54,11 +78,15 @@ export function SiteHeader() {
 
   return (
     <header
+      ref={headerRef}
       id="site-header"
       className="sticky top-0 z-50 border-b border-gold/25 bg-deep text-parchment shadow-[0_8px_30px_-12px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)]"
     >
       <div className="mx-auto max-w-7xl px-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2 py-2.5 sm:gap-3 sm:py-3">
+        <div
+          data-site-header-bar
+          className="flex min-w-0 items-center gap-2 py-2.5 sm:gap-3 sm:py-3"
+        >
           <Link
             href="/#home"
             className="flex min-w-0 shrink items-center gap-2 rounded-md outline-none ring-gold/50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-deep sm:gap-3"

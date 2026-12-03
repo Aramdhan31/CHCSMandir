@@ -12,6 +12,8 @@
   --deep: #3a241b;
   --earth: #5a3a2c;
   --saffron: #d4a017;
+  /* Updated live by SiteHeader so the home hero can fill the first screen. */
+  --site-header-height: 4.75rem;
 }
 
 *,
