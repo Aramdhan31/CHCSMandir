@@ -6,26 +6,29 @@ import sharp from "sharp";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 
-/** Preferred: mandir interior photo (nice circular tab icon). */
-const PHOTO_CANDIDATES = [
-  path.join(root, "public", "temple-main-hall-1.jpg"),
+/**
+ * Tab / bookmark icon: red Om logo only (not the mandir photo).
+ * Social share preview: mandir interior → opengraph-image.jpg
+ */
+const logoNav = path.join(root, "public", "logo-nav.png");
+const logoMaster = path.join(root, "public", "logo.png");
+/** Optional dedicated Om art; ignored if it looks like a photo (overwritten by mistake). */
+const faviconPreferred = path.join(root, "public", "favicon.png");
+
+const OG_PHOTO_CANDIDATES = [
   path.join(root, "public", "temple-interior.jpg"),
   path.join(root, "public", "temple-main-hall-2.jpg"),
+  path.join(root, "public", "temple-main-hall-1.jpg"),
 ];
-const faviconPreferred = path.join(root, "public", "favicon.png");
-const logoNav = path.join(root, "public", "logo-nav.png");
 
 /** Output sizes — large sources look sharper on HiDPI tabs / home screen. */
 const TAB_ICON = 256;
 const APPLE_ICON = 512;
-/** Scale art up before fitting (logo-derived assets are sparse). Dedicated favicon art is usually tighter. */
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+/** Scale art up before fitting (logo-derived assets are sparse). */
 const ZOOM_LOGO = 1.62;
 const ZOOM_FAVICON = 1.12;
-
-/** Brand colours from globals.css */
-const DEEP = { r: 0x3a, g: 0x24, b: 0x1b };
-const GOLD = { r: 0xb8, g: 0x86, b: 0x0b };
-const SAFFRON = { r: 0xd4, g: 0xa0, b: 0x17 };
 
 /** Looser than logo script — rescaled favicons blur edges; peel fringe / leftover plate. */
 const ICON_PEEL_TOLERANCE = 58;
@@ -131,7 +134,6 @@ function peelIconFringe(data, w, h) {
 
 /**
  * Remove grey/white checkerboard and neutral margins (edge flood through low-chroma pixels only).
- * Coloured Om / artwork stays; red/orange has chroma and is not treated as backdrop.
  */
 function peelAchromaticBackdrop(data, w, h) {
   const ch = 4;
@@ -201,24 +203,52 @@ async function achromaticPeelBuffer(buf) {
     .toBuffer();
 }
 
-function resolveIconSource() {
-  for (const p of PHOTO_CANDIDATES) {
-    if (fs.existsSync(p)) {
-      return {
-        path: p,
-        label: path.relative(root, p).replace(/\\/g, "/"),
-        kind: "photo",
-      };
+/** True if favicon.png is still the Om graphic (has transparency), not a photo overwrite. */
+async function faviconLooksLikeLogo(filePath) {
+  try {
+    const m = await sharp(filePath).ensureAlpha().metadata();
+    if (!m.hasAlpha) return false;
+    const { data, info } = await sharp(filePath)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let transparent = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 12) transparent++;
     }
+    const ratio = transparent / (info.width * info.height);
+    // Om logo has lots of clear background; photos are fully opaque.
+    return ratio > 0.08;
+  } catch {
+    return false;
   }
-  if (fs.existsSync(faviconPreferred))
+}
+
+async function resolveIconSource() {
+  // Prefer the Om logo assets for tab/bookmark icons (never mandir photos).
+  if (fs.existsSync(logoNav))
+    return { path: logoNav, label: "public/logo-nav.png", kind: "logo" };
+  if (fs.existsSync(logoMaster))
+    return { path: logoMaster, label: "public/logo.png", kind: "logo" };
+  if (fs.existsSync(faviconPreferred) && (await faviconLooksLikeLogo(faviconPreferred))) {
     return {
       path: faviconPreferred,
       label: "public/favicon.png",
       kind: "favicon",
     };
-  if (fs.existsSync(logoNav))
-    return { path: logoNav, label: "public/logo-nav.png", kind: "logo" };
+  }
+  return null;
+}
+
+function resolveOgPhoto() {
+  for (const p of OG_PHOTO_CANDIDATES) {
+    if (fs.existsSync(p)) {
+      return {
+        path: p,
+        label: path.relative(root, p).replace(/\\/g, "/"),
+      };
+    }
+  }
   return null;
 }
 
@@ -255,144 +285,60 @@ async function writeIcon(sourceBuf, size, outPath) {
     .toFile(outPath);
 }
 
-/**
- * Square mandir photo with gold frame — opaque (best for Apple home-screen).
- */
-async function writePhotoSquareIcon(sourcePath, size, outPath) {
-  const border = Math.max(3, Math.round(size * 0.045));
-  const inner = size - border * 2;
-  const photo = await sharp(sourcePath)
+/** 1200×630 mandir photo for Facebook / WhatsApp / X link previews. */
+async function writeOpenGraphImage(photoPath, outPath) {
+  await sharp(photoPath)
     .rotate()
-    .resize(inner, inner, {
+    .resize(OG_WIDTH, OG_HEIGHT, {
       fit: "cover",
       position: "attention",
       kernel: sharp.kernel.lanczos3,
     })
-    .modulate({ saturation: 1.08, brightness: 1.03 })
-    .sharpen({ sigma: 0.55 })
-    .png()
-    .toBuffer();
-
-  const frame = await sharp({
-    create: {
-      width: size,
-      height: size,
-      channels: 3,
-      background: GOLD,
-    },
-  })
-    .composite([
-      {
-        input: Buffer.from(
-          `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-            <rect x="0" y="0" width="${size}" height="${size}" fill="rgb(${SAFFRON.r},${SAFFRON.g},${SAFFRON.b})"/>
-            <rect x="${Math.max(1, Math.round(border * 0.35))}" y="${Math.max(1, Math.round(border * 0.35))}" width="${size - 2 * Math.max(1, Math.round(border * 0.35))}" height="${size - 2 * Math.max(1, Math.round(border * 0.35))}" fill="rgb(${GOLD.r},${GOLD.g},${GOLD.b})"/>
-          </svg>`,
-        ),
-        top: 0,
-        left: 0,
-      },
-      { input: photo, top: border, left: border },
-    ])
-    .png({ compressionLevel: 9 })
-    .toFile(outPath);
-
-  return frame;
-}
-
-/**
- * Circular mandir photo with gold ring on deep fill — reads cleanly in browser tabs.
- */
-async function writePhotoCircleIcon(sourcePath, size, outPath) {
-  const inset = Math.max(2, Math.round(size * 0.06));
-  const ring = Math.max(2, Math.round(size * 0.055));
-  const photoSize = size - inset * 2 - ring * 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const photoR = photoSize / 2;
-  const goldR = photoR + ring;
-
-  const photo = await sharp(sourcePath)
-    .rotate()
-    .resize(photoSize, photoSize, {
-      fit: "cover",
-      position: "attention",
-      kernel: sharp.kernel.lanczos3,
-    })
-    .modulate({ saturation: 1.1, brightness: 1.04 })
-    .sharpen({ sigma: 0.55 })
-    .ensureAlpha()
-    .png()
-    .toBuffer();
-
-  const mask = Buffer.from(
-    `<svg width="${photoSize}" height="${photoSize}" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="${photoR}" cy="${photoR}" r="${photoR}" fill="white"/>
-    </svg>`,
-  );
-  const circularPhoto = await sharp(photo)
-    .composite([{ input: mask, blend: "dest-in" }])
-    .png()
-    .toBuffer();
-
-  const disc = Buffer.from(
-    `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="${cx}" cy="${cy}" r="${size / 2}" fill="rgb(${DEEP.r},${DEEP.g},${DEEP.b})"/>
-      <circle cx="${cx}" cy="${cy}" r="${goldR}" fill="rgb(${GOLD.r},${GOLD.g},${GOLD.b})"/>
-      <circle cx="${cx}" cy="${cy}" r="${goldR - ring * 0.42}" fill="rgb(${SAFFRON.r},${SAFFRON.g},${SAFFRON.b})"/>
-    </svg>`,
-  );
-
-  await sharp(disc)
-    .composite([
-      {
-        input: circularPhoto,
-        left: Math.round((size - photoSize) / 2),
-        top: Math.round((size - photoSize) / 2),
-      },
-    ])
-    .png({ compressionLevel: 9 })
+    .modulate({ saturation: 1.05, brightness: 1.02 })
+    .jpeg({ quality: 88, mozjpeg: true })
     .toFile(outPath);
 }
 
 async function main() {
-  const src = resolveIconSource();
+  const src = await resolveIconSource();
   if (!src) {
     console.log(
-      "Favicon: skipped (no mandir photo, public/favicon.png, or public/logo-nav.png). Add a temple photo under public/ and run: npm run icons",
+      "Favicon: skipped (no public/logo-nav.png or logo.png). Run npm run logo first if needed.",
     );
-    process.exit(0);
-  }
+  } else {
+    let raw = await sharp(src.path).ensureAlpha().png().toBuffer();
+    if (src.kind === "favicon") {
+      raw = await achromaticPeelBuffer(raw);
+    }
 
-  const iconOut = path.join(root, "src", "app", "icon.png");
-  const appleOut = path.join(root, "src", "app", "apple-icon.png");
-  const publicFav = path.join(root, "public", "favicon.png");
+    const zoom = src.kind === "favicon" ? ZOOM_FAVICON : ZOOM_LOGO;
+    const zoomed = await prepareZoomedSource(raw, zoom);
 
-  if (src.kind === "photo") {
-    await writePhotoCircleIcon(src.path, TAB_ICON, iconOut);
-    await writePhotoSquareIcon(src.path, APPLE_ICON, appleOut);
-    // Public copy for bookmarks / legacy links (same as tab icon).
-    await writePhotoCircleIcon(src.path, TAB_ICON, publicFav);
+    const iconOut = path.join(root, "src", "app", "icon.png");
+    const appleOut = path.join(root, "src", "app", "apple-icon.png");
+    const publicFav = path.join(root, "public", "favicon.png");
+
+    await writeIcon(zoomed, TAB_ICON, iconOut);
+    await writeIcon(zoomed, APPLE_ICON, appleOut);
+    await writeIcon(zoomed, TAB_ICON, publicFav);
+
     console.log(
-      `Wrote icon.png (${TAB_ICON}×${TAB_ICON} circle), apple-icon.png (${APPLE_ICON}×${APPLE_ICON} framed), public/favicon.png from ${src.label}`,
+      `Tab/bookmark icons: icon.png + apple-icon.png + public/favicon.png from ${src.label} (zoom ${zoom}×) — red Om`,
     );
-    return;
   }
 
-  let raw = await sharp(src.path).ensureAlpha().png().toBuffer();
-  if (src.kind === "favicon") {
-    raw = await achromaticPeelBuffer(raw);
+  const og = resolveOgPhoto();
+  if (og) {
+    const ogOut = path.join(root, "src", "app", "opengraph-image.jpg");
+    const twOut = path.join(root, "src", "app", "twitter-image.jpg");
+    await writeOpenGraphImage(og.path, ogOut);
+    await writeOpenGraphImage(og.path, twOut);
+    console.log(
+      `Social preview: opengraph-image.jpg + twitter-image.jpg (${OG_WIDTH}×${OG_HEIGHT}) from ${og.label}`,
+    );
+  } else {
+    console.log("Social preview: skipped (no mandir photo under public/).");
   }
-
-  const zoom = src.kind === "favicon" ? ZOOM_FAVICON : ZOOM_LOGO;
-  const zoomed = await prepareZoomedSource(raw, zoom);
-
-  await writeIcon(zoomed, TAB_ICON, iconOut);
-  await writeIcon(zoomed, APPLE_ICON, appleOut);
-
-  console.log(
-    `Wrote icon.png (${TAB_ICON}×${TAB_ICON}) and apple-icon.png (${APPLE_ICON}×${APPLE_ICON}) from ${src.label} (zoom ${zoom}×)`,
-  );
 }
 
 main().catch((err) => {

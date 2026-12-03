@@ -15,8 +15,8 @@ export const site = {
 
 /**
  * Navbar uses `public/logo.png` as shown.
- * Tab icons: `npm run icons` prefers a mandir interior photo (`temple-main-hall-1.jpg`, etc.),
- * else `public/favicon.png`, else `logo-nav.png` from `npm run logo`.
+ * Tab/bookmark icons: red Om from `logo-nav.png` via `npm run icons`.
+ * Social link previews: mandir interior photo → `opengraph-image.jpg` (same script).
  */
 export const brand = {
   /** Master asset: public/logo.png */

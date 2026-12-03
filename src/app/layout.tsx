@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: brand.appName,
     description: site.tagline,
   },
@@ -57,8 +57,8 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  // Tab icons: `src/app/icon.png` + `apple-icon.png` (from `npm run icons`). Avoid duplicating
-  // `icons` here — it can fight the file-based metadata API and confuse caching.
+  // Tab/bookmark: `icon.png` + `apple-icon.png` (red Om via `npm run icons`).
+  // Social link preview: `opengraph-image.jpg` / `twitter-image.jpg` (mandir interior).
 };
 
 export default function RootLayout({
