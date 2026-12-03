@@ -31,6 +31,7 @@ import {
 } from "@/lib/memberships/types";
 import { formatPostalAddressLines, postalAddressSearchText } from "@/lib/memberships/addressFormat";
 import { displaySurname, surnameFromFullName } from "@/lib/memberships/surname";
+import { formatAdminDate } from "@/lib/admin/formatAdminDate";
 
 function todayIsoDate() {
   const d = new Date();
@@ -55,13 +56,7 @@ function formatMoney(n: number) {
 }
 
 function formatPaidOn(iso: string) {
-  const t = Date.parse(`${iso}T12:00:00`);
-  if (Number.isNaN(t)) return iso;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(t);
+  return formatAdminDate(iso);
 }
 
 function membershipYearChoices() {
@@ -105,12 +100,12 @@ function downloadText(filename: string, text: string) {
 }
 
 const inputClass =
-  "mt-1.5 block w-full min-h-11 rounded-lg border border-earth/25 bg-white px-3 py-2 text-base text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2";
-const labelClass = "block text-sm font-semibold leading-snug text-deep";
+  "mt-2 block w-full min-h-14 rounded-xl border-2 border-earth/25 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2";
+const labelClass = "block text-base font-semibold leading-snug text-deep";
 const actionBtnClass =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-semibold transition sm:w-auto";
+  "inline-flex min-h-14 w-full items-center justify-center rounded-xl px-5 text-base font-semibold transition sm:w-auto";
 const panelClass =
-  "border-y border-earth/15 py-4 sm:rounded-2xl sm:border-2 sm:border-gold/30 sm:bg-white/95 sm:p-6 sm:shadow-sm";
+  "border-y border-earth/15 py-5 sm:rounded-2xl sm:border-2 sm:border-gold/30 sm:bg-white/95 sm:p-6 sm:shadow-sm";
 
 function latestPaymentTooltip(payments: MembershipPayment[], memberId: string): string {
   const mine = payments.filter((p) => p.memberId === memberId).sort((a, b) => b.paidOn.localeCompare(a.paidOn));
@@ -491,7 +486,7 @@ export function MembershipRecordsPanel({
   };
 
   return (
-    <div className="w-full space-y-4 text-sm leading-relaxed text-earth sm:space-y-6 sm:text-base">
+    <div className="w-full space-y-5 text-base leading-relaxed text-earth sm:space-y-6">
       {!persistToSupabase ? (
         <div
           className="border-y border-amber-800/30 bg-amber-100/90 px-3 py-3 text-sm text-amber-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-4"
@@ -691,9 +686,9 @@ export function MembershipRecordsPanel({
       ) : null}
 
       <section className={panelClass}>
-        <h2 className="font-display text-lg font-bold text-deep sm:text-xl">Members</h2>
-        <p className="mt-1.5 text-sm text-earth">
-          Sorted A–Z by surname. Tap a row for contact and payment history.
+        <h2 className="font-display text-2xl font-bold text-deep">Members</h2>
+        <p className="mt-2 text-base text-earth">
+          Sorted A–Z by surname. Tap a name to open their details and payments.
         </p>
 
         <div className="mt-5" role="search">
@@ -722,19 +717,19 @@ export function MembershipRecordsPanel({
                     type="button"
                     title={latestPaymentTooltip(payments, m.id)}
                     onClick={() => setSelectedId(active ? null : m.id)}
-                    className={`w-full px-3 py-3.5 text-left transition sm:px-4 sm:py-4 ${
+                    className={`w-full px-4 py-4 text-left transition ${
                       active ? "bg-amber-50/90" : "hover:bg-parchment-muted/50"
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase tracking-wide text-gold-dim">Surname · A–Z</p>
-                      <p className="truncate font-display text-lg font-semibold text-deep sm:text-xl">
+                      <p className="text-sm font-bold uppercase tracking-wide text-gold-dim">Surname</p>
+                      <p className="truncate font-display text-xl font-semibold text-deep">
                         {m.surname.trim() ? displaySurname(m.surname) : "—"}
                       </p>
-                      <p className="truncate text-sm text-earth sm:text-base">{m.fullName}</p>
-                      <p className="mt-1 break-words text-xs text-earth/75">{latestPaymentOneLine(payments, m.id)}</p>
-                      <p className="mt-2 text-xs font-medium text-gold-dim">
-                        {active ? "Open — tap again to close" : "Tap for contact & payment history"}
+                      <p className="truncate text-base text-earth">{m.fullName}</p>
+                      <p className="mt-2 break-words text-base text-earth/80">{latestPaymentOneLine(payments, m.id)}</p>
+                      <p className="mt-2 text-base font-medium text-gold-dim">
+                        {active ? "Open — tap again to close" : "Tap to open"}
                       </p>
                     </div>
                   </button>
@@ -872,6 +867,11 @@ export function MembershipRecordsPanel({
                     value={payForm.paidOn}
                     onChange={(ev) => setPayForm((f) => ({ ...f, paidOn: ev.target.value }))}
                   />
+                  {payForm.paidOn ? (
+                    <span className="mt-2 block text-base font-medium text-deep">
+                      Selected: {formatPaidOn(payForm.paidOn)}
+                    </span>
+                  ) : null}
                 </label>
                 <label className="block">
                   <span className={labelClass}>Membership year</span>

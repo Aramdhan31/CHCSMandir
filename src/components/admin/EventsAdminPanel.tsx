@@ -13,6 +13,7 @@ import {
 import type { AdminEventItem, AdminRecurringSetting, RecurringEventKind } from "@/lib/events/types";
 import { loadAdminEvents, saveAdminEvents } from "@/lib/events/localStorageStore";
 import { recurringEventTitles } from "@/content/site";
+import { formatAdminDate } from "@/lib/admin/formatAdminDate";
 
 const RECURRING_DEFAULTS: AdminRecurringSetting[] = [
   {
@@ -67,14 +68,7 @@ function todayIso() {
 }
 
 function formatDate(iso: string) {
-  const t = Date.parse(`${iso}T12:00:00`);
-  if (Number.isNaN(t)) return iso;
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(t);
+  return formatAdminDate(iso);
 }
 
 function formatTime(raw: string | undefined) {
@@ -620,24 +614,29 @@ export function EventsAdminPanel({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-deep">Date</span>
+            <span className="mb-2 block text-base font-semibold text-deep">Date</span>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className="w-full min-h-14 rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
             />
+            {date ? (
+              <span className="mt-2 block text-base font-medium text-deep">
+                Selected: {formatDate(date)}
+              </span>
+            ) : null}
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-deep">Time (optional)</span>
+            <span className="mb-2 block text-base font-semibold text-deep">Time (optional)</span>
             <input
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="w-full rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className="w-full min-h-14 rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
             />
-            <p className="mt-2 text-sm text-earth/80">Leave blank if there’s no specific start time.</p>
+            <p className="mt-2 text-base text-earth/80">Leave blank if there’s no specific start time.</p>
           </label>
 
           <label className="block">

@@ -6,18 +6,7 @@ import {
   listOnlinePaymentIntentsAction,
   type OnlinePaymentIntent,
 } from "@/app/admin/memberships/onlinePaymentIntentsActions";
-
-function formatDateTime(iso: string) {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return iso;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(t));
-}
+import { formatAdminDateTimeParts } from "@/lib/admin/formatAdminDate";
 
 function matchesQuery(row: OnlinePaymentIntent, qRaw: string): boolean {
   const q = qRaw.trim().toLowerCase();
@@ -112,26 +101,26 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
   );
 
   return (
-    <div className="space-y-4 text-earth sm:space-y-6">
-      <div className="flex items-end justify-between gap-3">
+    <div className="space-y-5 text-earth sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Online memberships</h2>
-          <p className="mt-1 text-sm leading-relaxed text-earth">
-            Details entered <strong className="text-deep">before</strong> SumUp.
+          <h2 className="font-display text-2xl font-bold text-deep sm:text-3xl">Online memberships</h2>
+          <p className="mt-1.5 text-base leading-relaxed text-earth">
+            Details people enter <strong className="text-deep">before</strong> they pay on SumUp.
           </p>
         </div>
         <button
           type="button"
           disabled={busy}
           onClick={() => void refresh()}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-earth/25 px-3 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-earth/25 bg-white px-5 text-base font-semibold text-deep transition hover:border-gold disabled:opacity-50 sm:w-auto"
         >
-          Refresh
+          Refresh list
         </button>
       </div>
 
       <div role="search">
-        <label className="sr-only" htmlFor="online-search">
+        <label className="mb-1.5 block text-base font-semibold text-deep" htmlFor="online-search">
           Search
         </label>
         <input
@@ -139,72 +128,75 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
           type="search"
           value={search}
           onChange={(ev) => setSearch(ev.target.value)}
-          placeholder="Search name, nickname, email, phone, year, note…"
-          className="block w-full min-h-12 border-0 border-b border-earth/25 bg-transparent px-0 py-3 text-base text-ink outline-none placeholder:text-earth/45 focus:border-gold"
+          placeholder="Name, phone, email…"
+          className="block w-full min-h-14 rounded-xl border-2 border-earth/25 bg-white px-4 py-3 text-lg text-ink outline-none placeholder:text-earth/45 focus:border-gold focus:ring-2 focus:ring-gold/30"
         />
       </div>
 
       {error ? (
-        <p className="text-sm font-semibold text-red-900" role="alert">
+        <p className="rounded-xl border-2 border-red-900/20 bg-red-50 px-4 py-3 text-base font-semibold text-red-950" role="alert">
           {error}
         </p>
       ) : null}
 
       <div>
         {!hydrated ? (
-          <p className="py-8 text-sm text-earth">Loading…</p>
+          <p className="py-8 text-base text-earth">Loading…</p>
         ) : filtered.length === 0 ? (
-          <p className="py-8 text-sm text-earth">No matches.</p>
+          <p className="py-8 text-base text-earth">No matches.</p>
         ) : (
           <ul className="divide-y divide-earth/15 border-y border-earth/15">
-            {filtered.map((r) => (
-              <li
-                key={r.id}
-                className="grid gap-3 py-5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-start sm:gap-6"
-              >
-                <div className="min-w-0">
-                  <p className="font-display text-base font-bold text-deep sm:text-lg">{r.fullName}</p>
-                  {r.nickname ? (
-                    <p className="mt-0.5 text-sm text-earth/80">Known as {r.nickname}</p>
-                  ) : null}
-                  <p className="mt-2 break-words text-sm text-earth">
-                    {[r.email, r.phone].filter(Boolean).join(" · ") || "No email or phone"}
-                  </p>
-                  {r.message?.trim() ? (
-                    <p className="mt-2 break-words text-sm text-earth/80">{r.message}</p>
-                  ) : null}
-                </div>
+            {filtered.map((r) => {
+              const when = formatAdminDateTimeParts(r.createdAt);
+              return (
+                <li key={r.id} className="space-y-3 py-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-display text-xl font-bold text-deep">{r.fullName}</p>
+                      {r.nickname ? (
+                        <p className="mt-1 text-base text-earth">Known as {r.nickname}</p>
+                      ) : null}
+                    </div>
+                    <div className="rounded-xl bg-parchment-muted/70 px-3 py-2 text-right">
+                      <p className="text-base font-semibold text-deep">{when.date}</p>
+                      <p className="mt-0.5 text-sm text-earth">{when.time}</p>
+                    </div>
+                  </div>
 
-                <div className="min-w-0 text-sm text-earth">
-                  <p>{formatKindLabel(r.kind)}</p>
-                  <p className="mt-1 break-words font-semibold text-deep">{formatAmountCell(r)}</p>
-                  <p className="mt-1 text-earth/75">
-                    Year {r.membershipYear ?? "—"}
-                  </p>
-                </div>
+                  <div className="space-y-1 text-base text-earth">
+                    <p className="break-words">
+                      {[r.email, r.phone].filter(Boolean).join(" · ") || "No email or phone"}
+                    </p>
+                    <p>
+                      <span className="font-semibold text-deep">{formatKindLabel(r.kind)}</span>
+                      {" · "}
+                      <span className="font-semibold text-deep">{formatAmountCell(r)}</span>
+                      {" · Year "}
+                      {r.membershipYear ?? "—"}
+                    </p>
+                    {r.message?.trim() ? (
+                      <p className="break-words text-earth/85">Note: {r.message}</p>
+                    ) : null}
+                  </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2">
-                  <p className="text-sm text-earth/75">
-                    {formatDateTime(r.createdAt)}
-                  </p>
                   {canEdit ? (
                     <button
                       type="button"
                       disabled={deletingId === r.id}
                       onClick={() => void onDelete(r)}
-                      className="inline-flex min-h-11 items-center justify-center px-1 text-sm font-semibold text-red-900/80 underline-offset-2 transition hover:text-red-950 hover:underline disabled:opacity-50"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-red-900/20 bg-red-50 px-4 text-base font-semibold text-red-950 transition hover:border-red-900/40 disabled:opacity-50"
                     >
-                      {deletingId === r.id ? "Deleting…" : "Delete"}
+                      {deletingId === r.id ? "Deleting…" : "Delete this submission"}
                     </button>
                   ) : null}
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
 
-        <p className="mt-4 text-xs text-earth/70">
-          Showing {filtered.length} of {rows.length} · new entries appear after refresh
+        <p className="mt-4 text-sm text-earth/75">
+          Showing {filtered.length} of {rows.length}. Tap Refresh list for new entries.
         </p>
       </div>
     </div>
