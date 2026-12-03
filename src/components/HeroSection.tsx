@@ -8,15 +8,11 @@ const omDisplay = Noto_Serif_Devanagari({
   display: "swap",
 });
 
-/** First screen below sticky header — fills the viewport on phones through large desktops. */
-const heroViewportClass =
-  "flex min-h-[calc(100svh-var(--site-header-height,4.75rem))] flex-col justify-center";
-
 export function HeroSection() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-deep bg-grain text-parchment"
+      className="relative overflow-x-clip bg-deep bg-grain text-parchment"
     >
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_-5%,rgba(72,52,42,0.55)_0%,transparent_58%)]"
@@ -27,12 +23,14 @@ export function HeroSection() {
         aria-hidden
       />
 
-      <div
-        className={`relative mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-6 lg:py-8 ${heroViewportClass}`}
-      >
-        <div className="mx-auto mb-3 max-w-full shrink-0 select-none text-center sm:mb-4 lg:mb-5 lg:mt-3 xl:mt-4">
+      {/*
+        Phones: natural top-aligned stack (Safari URL bar / safe areas don’t clip).
+        Laptop+: fill the first screen under the sticky header.
+      */}
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] pt-5 sm:px-6 sm:pt-8 lg:min-h-[calc(100svh-var(--site-header-height,4.75rem))] lg:justify-center lg:px-6 lg:py-8">
+        <div className="mx-auto mb-4 max-w-full shrink-0 select-none text-center sm:mb-5 lg:mb-5 lg:mt-2 xl:mt-3">
           <p
-            className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-[2.75rem] sm:text-6xl sm:leading-none md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem]`}
+            className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-[2.5rem] sm:text-6xl sm:leading-none md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem]`}
             role="img"
             aria-label="Om"
           >
@@ -46,21 +44,21 @@ export function HeroSection() {
           </p>
         </div>
 
-        <div className="grid min-h-0 flex-1 items-center gap-5 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12">
           <div className="min-w-0 max-w-2xl text-left lg:max-w-3xl">
             <div className="min-w-0 max-w-full text-left">
               <p className="mb-2 font-display text-[0.7rem] font-medium uppercase tracking-[0.18em] text-gold sm:mb-3 sm:text-sm sm:tracking-[0.2em]">
                 {hero.eyebrow}
               </p>
-              <h1 className="max-w-full font-display text-[1.45rem] font-bold leading-[1.12] tracking-tight sm:text-4xl sm:leading-[1.12] md:text-5xl">
+              <h1 className="max-w-full font-display text-[1.5rem] font-bold leading-[1.15] tracking-tight sm:text-4xl sm:leading-[1.12] md:text-5xl">
                 <span className="block">{hero.titleLines[0]}</span>
                 <span className="block">{hero.titleLines[1]}</span>
               </h1>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-snug text-parchment sm:mt-4 sm:text-lg sm:leading-relaxed lg:text-xl">
+            <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-parchment sm:mt-4 sm:text-lg lg:text-xl">
               {site.tagline}
             </p>
-            <blockquote className="mt-4 hidden max-w-2xl border-l-4 border-gold pl-4 sm:mt-6 sm:block sm:pl-5 lg:mt-8 lg:pl-6">
+            <blockquote className="mt-5 hidden max-w-2xl border-l-4 border-gold pl-4 sm:mt-6 sm:block sm:pl-5 lg:mt-8 lg:pl-6">
               <p className="font-display text-base italic text-parchment sm:text-xl lg:text-2xl">
                 &ldquo;{hero.quote}&rdquo;
               </p>
@@ -70,16 +68,14 @@ export function HeroSection() {
             </blockquote>
             <a
               href={hero.primaryCtaHash}
-              className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron sm:mt-7 sm:w-auto lg:mt-8"
+              className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron sm:mt-7 sm:w-auto lg:mt-8"
             >
               {hero.primaryCtaLabel}
             </a>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md min-w-0 lg:mx-0 lg:max-w-none lg:justify-self-end">
-            <div
-              className="relative mx-auto h-[min(30svh,13.5rem)] w-full overflow-hidden rounded-2xl border border-gold/30 bg-deep shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10 sm:h-[min(36svh,18rem)] lg:h-[min(44svh,24rem)] lg:max-w-[30rem] xl:h-[min(48svh,28rem)] xl:max-w-[32rem]"
-            >
+          <div className="relative mx-auto w-full max-w-sm min-w-0 sm:max-w-md lg:mx-0 lg:max-w-none lg:justify-self-end">
+            <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-2xl border border-gold/30 bg-deep shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10 lg:aspect-auto lg:h-[min(44svh,24rem)] lg:max-w-[30rem] xl:h-[min(48svh,28rem)] xl:max-w-[32rem]">
               <Image
                 src={hero.homeImageSrc}
                 alt={hero.homeImageAlt}
