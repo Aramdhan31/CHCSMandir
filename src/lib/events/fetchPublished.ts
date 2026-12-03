@@ -1,6 +1,7 @@
 import type { SiteEventItem } from "@/content/site";
 import { createSupabaseAnonServerClient } from "@/lib/supabase/serverAnon";
 import { buildIcsDownloadUrl } from "@/lib/events/calendarLinks";
+import { dayWithOrdinal } from "@/lib/londonCalendar";
 import type { PublishedRecurringSetting, RecurringEventKind } from "@/lib/events/types";
 
 type EventRow = {
@@ -15,12 +16,15 @@ type EventRow = {
 function formatDateLabel(iso: string) {
   const t = Date.parse(`${iso}T12:00:00`);
   if (Number.isNaN(t)) return iso;
-  return new Intl.DateTimeFormat("en-GB", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(t);
+  }).formatToParts(t);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("weekday")} ${dayWithOrdinal(get("day"))} ${get("month")} ${get("year")}`;
 }
 
 function formatTimeLabel(raw: string) {

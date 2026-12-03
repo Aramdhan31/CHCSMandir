@@ -3,7 +3,7 @@
  * Optional preview strip: set NEXT_PUBLIC_PREVIEW_BANNER in .env.local
  */
 
-import { londonDateKey } from "@/lib/londonCalendar";
+import { dayWithOrdinal, londonDateKey } from "@/lib/londonCalendar";
 
 export const previewBanner =
   process.env.NEXT_PUBLIC_PREVIEW_BANNER?.trim() || null;
@@ -124,14 +124,17 @@ function firstSaturdayOfMonthUtcNoon(year: number, monthIndex0: number) {
 }
 
 function formatLondonEventDateLabel(dateUtcNoon: Date, timeLabel: string) {
-  const date = new Intl.DateTimeFormat("en-GB", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/London",
     weekday: "short",
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(dateUtcNoon);
-  return `${date} · ${timeLabel}`;
+  }).formatToParts(dateUtcNoon);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  // e.g. "Sun 5th Apr 2026 · 11:00am"
+  return `${get("weekday")} ${dayWithOrdinal(get("day"))} ${get("month")} ${get("year")} · ${timeLabel}`;
 }
 
 export function getNextMonthlySatsangEvent(now = new Date()): SiteEventItem {
@@ -753,20 +756,23 @@ export const visit = {
   emailLabel: "Email",
   email: "om@chcstemple.org",
   membershipHeading: "CHCS membership",
+  /**
+   * `{fee}` is replaced with the active membership amount (London date).
+   */
   membershipParagraphs: [
-    "Join us in supporting the Temple with a yearly membership of just £20. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
+    "Join us in supporting the Temple with a yearly membership of just £{fee}. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
     "If you’d like to join, donate, or support the community in other ways, please email om@chcstemple.org or use the contact form in the Visit us section further down this page.",
     "Thank you for your support!",
   ],
-  /** Yearly membership fee (GBP) — keep in sync with the fixed SumUp membership link. */
-  membershipFeeGbp: 20,
   membershipPaymentLabel: "Pay membership / donate",
   /**
-   * SumUp membership links (Europe/London calendar):
-   * - until 31 Dec 2026 → `membershipPaymentUrlUntil2027`
-   * - from 1 Jan 2027 (no expiry) → `membershipPaymentUrlFrom2027`
-   * Prefer `getMembershipPaymentUrl()` rather than reading these raw.
+   * Membership fee + SumUp links (Europe/London calendar):
+   * - until 31 Dec 2026 → £15 / QEJNK88O
+   * - from 1 Jan 2027 (no expiry) → £20 / QIPMOMSK
+   * Prefer `getMembershipFeeGbp()` / `getMembershipPaymentUrl()`.
    */
+  membershipFeeGbpUntil2027: 15,
+  membershipFeeGbpFrom2027: 20,
   membershipPaymentUrlUntil2027: "https://pay.sumup.com/r/s/QEJNK88O",
   membershipPaymentUrlFrom2027: "https://pay.sumup.com/r/s/QIPMOMSK",
   /**
@@ -793,9 +799,18 @@ export const visit = {
   formSendAnotherLabel: "Send another message",
 } as const;
 
+const MEMBERSHIP_SWITCH_LONDON_YMD = 20270101;
+
+/** Active membership fee for the London calendar day (switches 1 Jan 2027 with SumUp). */
+export function getMembershipFeeGbp(now = new Date()): number {
+  return londonDateKey(now) >= MEMBERSHIP_SWITCH_LONDON_YMD
+    ? visit.membershipFeeGbpFrom2027
+    : visit.membershipFeeGbpUntil2027;
+}
+
 /** Active SumUp membership link for the London calendar day (switches 1 Jan 2027). */
 export function getMembershipPaymentUrl(now = new Date()): string {
-  return londonDateKey(now) >= 20270101
+  return londonDateKey(now) >= MEMBERSHIP_SWITCH_LONDON_YMD
     ? visit.membershipPaymentUrlFrom2027
     : visit.membershipPaymentUrlUntil2027;
 }
@@ -804,6 +819,12 @@ export function getMembershipPaymentUrl(now = new Date()): string {
 export function getDonationPaymentUrl(now = new Date()): string {
   const open = visit.donationPaymentUrl.trim();
   return open || getMembershipPaymentUrl(now);
+}
+
+/** Membership intro paragraphs with the active £ fee filled in. */
+export function getMembershipParagraphs(now = new Date()): string[] {
+  const fee = String(getMembershipFeeGbp(now));
+  return visit.membershipParagraphs.map((p) => p.replaceAll("{fee}", fee));
 }
 
 export const footer = {

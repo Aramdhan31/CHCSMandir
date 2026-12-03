@@ -8,7 +8,7 @@ export function CommunityProgrammesSection() {
       className="border-t border-gold/15 bg-parchment-muted/50 py-16 sm:py-20"
       aria-labelledby="community-heading"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <header className="max-w-3xl">
           <h2
             id="community-heading"

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { visit } from "@/content/site";
+import { getMembershipParagraphs, visit } from "@/content/site";
 import { MembershipPayForm } from "@/components/MembershipPayForm";
 
 function renderParagraphWithEmail(p: string) {
@@ -27,7 +27,7 @@ export function MembershipSection() {
       id="membership"
       className="border-t border-gold/15 bg-parchment-muted/40 py-14 sm:py-16"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="rounded-2xl border border-gold/30 bg-deep/5 p-4 shadow-sm sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_17.5rem] lg:items-start lg:gap-10 sm:gap-8">
             <div className="min-w-0">
@@ -35,7 +35,7 @@ export function MembershipSection() {
                 {visit.membershipHeading}
               </h2>
               <div className="mt-4 max-w-prose space-y-3 text-sm leading-relaxed text-earth sm:text-base">
-                {visit.membershipParagraphs.map((p, i) => (
+                {getMembershipParagraphs().map((p, i) => (
                   <p key={i} className="break-words">
                     {renderParagraphWithEmail(p)}
                   </p>

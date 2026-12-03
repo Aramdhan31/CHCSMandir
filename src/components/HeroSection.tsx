@@ -23,7 +23,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-18%,rgba(184,134,11,0.32),transparent_52%)]"
         aria-hidden
       />
-      <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
+      <div className="relative mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
         <div className="mx-auto mb-5 mt-1 max-w-full select-none text-center sm:mb-8 sm:mt-3 lg:mb-10">
           <p
             className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-[3.75rem] sm:text-7xl sm:leading-none md:text-[7.25rem] md:leading-[0.95] lg:text-[8.25rem] lg:leading-[0.92] xl:text-[9.25rem]`}

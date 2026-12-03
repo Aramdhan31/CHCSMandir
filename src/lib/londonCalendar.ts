@@ -34,8 +34,27 @@ function part(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTyp
   return parts.find((p) => p.type === type)?.value ?? "";
 }
 
-/** e.g. "Thursday 30 July 2026" — stable on server and browser (no ICU comma differences). */
+/** English ordinal for a calendar day: 1 → 1st, 2 → 2nd, 3 → 3rd, 4 → 4th, … */
+export function dayWithOrdinal(day: number | string): string {
+  const n = typeof day === "string" ? Number(day) : day;
+  if (!Number.isFinite(n) || n < 1) return String(day);
+  const v = Math.trunc(n);
+  const mod100 = v % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${v}th`;
+  switch (v % 10) {
+    case 1:
+      return `${v}st`;
+    case 2:
+      return `${v}nd`;
+    case 3:
+      return `${v}rd`;
+    default:
+      return `${v}th`;
+  }
+}
+
+/** e.g. "Thursday 30th July 2026" — stable on server and browser (no ICU comma differences). */
 export function formatLondonDateLong(now = new Date()): string {
   const p = londonDateLongFormatter.formatToParts(now);
-  return `${part(p, "weekday")} ${part(p, "day")} ${part(p, "month")} ${part(p, "year")}`;
+  return `${part(p, "weekday")} ${dayWithOrdinal(part(p, "day"))} ${part(p, "month")} ${part(p, "year")}`;
 }

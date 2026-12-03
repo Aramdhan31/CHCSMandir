@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  deleteOnlinePaymentIntentAction,
   listOnlinePaymentIntentsAction,
   type OnlinePaymentIntent,
 } from "@/app/admin/memberships/onlinePaymentIntentsActions";
@@ -23,6 +24,7 @@ function matchesQuery(row: OnlinePaymentIntent, qRaw: string): boolean {
   if (!q) return true;
   const hay = [
     row.fullName,
+    row.nickname ?? "",
     row.email ?? "",
     row.phone ?? "",
     row.kind,
@@ -60,12 +62,13 @@ function formatAmountCell(r: OnlinePaymentIntent): string {
   return `£${r.amountGbp.toFixed(2)}`;
 }
 
-export function OnlinePaymentIntentsPanel() {
+export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
   const [rows, setRows] = useState<OnlinePaymentIntent[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setBusy(true);
@@ -87,104 +90,123 @@ export function OnlinePaymentIntentsPanel() {
 
   const filtered = useMemo(() => rows.filter((r) => matchesQuery(r, search)), [rows, search]);
 
+  const onDelete = useCallback(
+    async (row: OnlinePaymentIntent) => {
+      if (!canEdit || deletingId) return;
+      const label = row.nickname ? `${row.fullName} (${row.nickname})` : row.fullName;
+      if (!window.confirm(`Delete online submission for ${label}? This cannot be undone.`)) {
+        return;
+      }
+      setDeletingId(row.id);
+      setError(null);
+      try {
+        await deleteOnlinePaymentIntentAction(row.id);
+        setRows((prev) => prev.filter((r) => r.id !== row.id));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Could not delete submission.");
+      } finally {
+        setDeletingId(null);
+      }
+    },
+    [canEdit, deletingId],
+  );
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6 text-earth">
-      <div className="rounded-2xl border-2 border-gold/30 bg-white/95 p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-2xl font-bold text-deep">Online memberships</h2>
-            <p className="mt-2 text-sm leading-relaxed text-earth">
-              These are the details people enter <strong className="text-deep">before</strong> they are sent to SumUp.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void refresh()}
-            className="inline-flex min-h-[3rem] items-center justify-center rounded-full border-2 border-earth/25 bg-white px-5 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50"
-          >
-            Refresh
-          </button>
-        </div>
-
-        <div className="mt-5" role="search">
-          <label className="block text-sm font-semibold text-deep" htmlFor="online-search">
-            Search
-          </label>
-          <input
-            id="online-search"
-            type="search"
-            value={search}
-            onChange={(ev) => setSearch(ev.target.value)}
-            placeholder="Name, email, phone, year, message…"
-            className="mt-2 block w-full rounded-xl border-2 border-earth/25 bg-white px-4 py-2.5 text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2"
-          />
-        </div>
-
-        {error ? (
-          <p className="mt-4 rounded-xl border-2 border-red-900/20 bg-red-50 px-4 py-3 text-sm font-semibold text-red-950" role="alert">
-            {error}
+    <div className="space-y-8 text-earth">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <h2 className="font-display text-3xl font-bold text-deep">Online memberships</h2>
+          <p className="mt-2 text-sm leading-relaxed text-earth">
+            Details people enter <strong className="text-deep">before</strong> they are sent to SumUp.
           </p>
-        ) : null}
-
-        <div className="mt-5 overflow-x-auto rounded-xl border border-earth/15 bg-white">
-          <table className="min-w-[54rem] w-full text-sm">
-            <thead className="bg-parchment-muted/60 text-left text-xs font-bold uppercase tracking-wide text-earth">
-              <tr>
-                <th className="px-4 py-3">Submitted</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Phone</th>
-                <th className="px-4 py-3">For</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Year</th>
-                <th className="px-4 py-3">Note</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-earth/10">
-              {!hydrated ? (
-                <tr>
-                  <td className="px-4 py-6 text-earth" colSpan={8}>
-                    Loading…
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td className="px-4 py-6 text-earth" colSpan={8}>
-                    No matches.
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((r) => (
-                  <tr key={r.id} className="align-top">
-                    <td className="px-4 py-3 whitespace-nowrap text-earth/90">{formatDateTime(r.createdAt)}</td>
-                    <td className="px-4 py-3 font-semibold text-deep">{r.fullName}</td>
-                    <td className="px-4 py-3">{r.email ?? "—"}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.phone ?? "—"}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-950">
-                        {formatKindLabel(r.kind)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-medium text-deep">
-                      {formatAmountCell(r)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.membershipYear ?? "—"}</td>
-                    <td className="px-4 py-3 text-earth/90">
-                      {r.message?.trim() ? r.message : <span className="text-earth/60">—</span>}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
         </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void refresh()}
+          className="inline-flex min-h-11 items-center justify-center border-b-2 border-earth/30 px-1 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50"
+        >
+          Refresh
+        </button>
+      </div>
 
-        <p className="mt-3 text-xs text-earth/75">
-          Showing {filtered.length} of {rows.length} row(s). New entries appear after refresh.
+      <div role="search">
+        <label className="sr-only" htmlFor="online-search">
+          Search
+        </label>
+        <input
+          id="online-search"
+          type="search"
+          value={search}
+          onChange={(ev) => setSearch(ev.target.value)}
+          placeholder="Search name, nickname, email, phone, year, note…"
+          className="block w-full border-0 border-b border-earth/25 bg-transparent px-0 py-3 text-ink outline-none placeholder:text-earth/45 focus:border-gold"
+        />
+      </div>
+
+      {error ? (
+        <p className="text-sm font-semibold text-red-900" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div>
+        {!hydrated ? (
+          <p className="py-8 text-sm text-earth">Loading…</p>
+        ) : filtered.length === 0 ? (
+          <p className="py-8 text-sm text-earth">No matches.</p>
+        ) : (
+          <ul className="divide-y divide-earth/15 border-y border-earth/15">
+            {filtered.map((r) => (
+              <li
+                key={r.id}
+                className="grid gap-3 py-5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-start sm:gap-6"
+              >
+                <div className="min-w-0">
+                  <p className="font-display text-lg font-bold text-deep">{r.fullName}</p>
+                  {r.nickname ? (
+                    <p className="mt-0.5 text-sm text-earth/80">Known as {r.nickname}</p>
+                  ) : null}
+                  <p className="mt-2 text-sm text-earth">
+                    {[r.email, r.phone].filter(Boolean).join(" · ") || "No email or phone"}
+                  </p>
+                  {r.message?.trim() ? (
+                    <p className="mt-2 text-sm text-earth/80">{r.message}</p>
+                  ) : null}
+                </div>
+
+                <div className="min-w-0 text-sm text-earth">
+                  <p>{formatKindLabel(r.kind)}</p>
+                  <p className="mt-1 font-semibold text-deep">{formatAmountCell(r)}</p>
+                  <p className="mt-1 text-earth/75">
+                    Year {r.membershipYear ?? "—"}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-start gap-3 sm:flex-col sm:items-end sm:gap-2">
+                  <p className="text-sm whitespace-nowrap text-earth/75">
+                    {formatDateTime(r.createdAt)}
+                  </p>
+                  {canEdit ? (
+                    <button
+                      type="button"
+                      disabled={deletingId === r.id}
+                      onClick={() => void onDelete(r)}
+                      className="text-sm font-semibold text-red-900/80 underline-offset-2 transition hover:text-red-950 hover:underline disabled:opacity-50"
+                    >
+                      {deletingId === r.id ? "Deleting…" : "Delete"}
+                    </button>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="mt-4 text-xs text-earth/70">
+          Showing {filtered.length} of {rows.length} · new entries appear after refresh
         </p>
       </div>
     </div>
   );
 }
-

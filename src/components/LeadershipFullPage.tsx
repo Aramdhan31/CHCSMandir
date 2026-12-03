@@ -124,7 +124,7 @@ export function LeadershipFullPage() {
       </header>
 
       {hasPatrons ? (
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
           <div className="rounded-3xl border border-gold/25 bg-white/80 p-8 shadow-sm sm:p-10">
             <div className="text-center">
               <h2 className="font-display text-2xl font-semibold text-deep sm:text-3xl">
@@ -150,7 +150,7 @@ export function LeadershipFullPage() {
 
       {showAnyExec ? (
         /* Executive committee — card grid */
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="text-center">
             <h2 className="font-display text-2xl font-semibold text-deep sm:text-3xl">
               {leadership.executiveTitle}
@@ -232,7 +232,7 @@ export function LeadershipFullPage() {
 
       {/* Pandits */}
       <section className="border-t border-gold/20 bg-deep bg-grain py-16 text-parchment sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="text-center">
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">
               {leadership.priestsTitle}

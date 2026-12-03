@@ -12,6 +12,7 @@ export default async function OnlineMembershipsAdminPage() {
   const raw = jar.get(MEMBERSHIPS_ADMIN_COOKIE)?.value;
   const role = parseMembershipsRole(raw);
   const signedIn = Boolean(role);
+  const canEdit = role === "edit";
   const persistToSupabase = supabaseServiceConfigured();
 
   if (!signedIn) {
@@ -42,6 +43,6 @@ export default async function OnlineMembershipsAdminPage() {
     );
   }
 
-  return <OnlinePaymentIntentsPanel />;
+  return <OnlinePaymentIntentsPanel canEdit={canEdit} />;
 }
 

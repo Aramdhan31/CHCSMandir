@@ -37,7 +37,7 @@ export function LeadershipHomeTeaser() {
       id="leadership"
       className="border-y border-gold/20 bg-[linear-gradient(180deg,var(--parchment)_0%,#f0e8db_45%,var(--parchment)_100%)] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <header className="text-center">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.35em] text-gold-dim">
             {leadership.sectionTitle.split("&")[0].trim()}

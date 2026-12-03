@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatLondonDateLong, londonCalendarYear } from "@/lib/londonCalendar";
-import { getDonationPaymentUrl, getMembershipPaymentUrl, visit } from "@/content/site";
+import {
+  getDonationPaymentUrl,
+  getMembershipFeeGbp,
+  getMembershipPaymentUrl,
+  visit,
+} from "@/content/site";
 
 type PaymentChoice = "membership" | "membership_donation" | "donation";
 
@@ -28,8 +33,9 @@ const selectClass =
   "bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%235a3a2c%22 stroke-width=%222%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M19 9l-7 7-7-7%22/%3E%3C/svg%3E')]";
 
 export function MembershipPayForm() {
-  const fee = visit.membershipFeeGbp;
+  const fee = getMembershipFeeGbp();
   const [fullName, setFullName] = useState("");
+  const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("membership");
@@ -61,6 +67,7 @@ export function MembershipPayForm() {
   const payload = useMemo(() => {
     const base = {
       fullName: fullName.trim(),
+      nickname: nickname.trim(),
       email: email.trim(),
       phone: phone.trim(),
       kind: paymentChoice,
@@ -84,6 +91,7 @@ export function MembershipPayForm() {
     fee,
     fullName,
     message,
+    nickname,
     paymentChoice,
     phone,
   ]);
@@ -183,17 +191,30 @@ export function MembershipPayForm() {
 
           <div className="mt-3 sm:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:gap-10">
             <div className="min-w-0 space-y-2 sm:space-y-3">
-              <label className="block min-w-0">
-                <span className={labelClass}>Full name</span>
-                <input
-                  required
-                  name="fullName"
-                  autoComplete="name"
-                  value={fullName}
-                  onChange={(ev) => setFullName(ev.target.value)}
-                  className={inputClass}
-                />
-              </label>
+              <div className="grid gap-2 sm:gap-3 sm:grid-cols-2">
+                <label className="block min-w-0">
+                  <span className={labelClass}>Full name</span>
+                  <input
+                    required
+                    name="fullName"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(ev) => setFullName(ev.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+                <label className="block min-w-0">
+                  <span className={labelClass}>Nickname (optional)</span>
+                  <input
+                    name="nickname"
+                    autoComplete="nickname"
+                    value={nickname}
+                    onChange={(ev) => setNickname(ev.target.value)}
+                    className={inputClass}
+                    placeholder="If different from above"
+                  />
+                </label>
+              </div>
 
               <div className="grid gap-2 sm:gap-3 sm:grid-cols-2">
                 <label className="block min-w-0">

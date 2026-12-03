@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSupabaseServiceRole } from "@/lib/supabase/service";
 import { londonCalendarYear } from "@/lib/londonCalendar";
-import { getDonationPaymentUrl, getMembershipPaymentUrl, visit } from "@/content/site";
+import {
+  getDonationPaymentUrl,
+  getMembershipFeeGbp,
+  getMembershipPaymentUrl,
+  visit,
+} from "@/content/site";
 
 const TABLE = "membership_payment_intents";
 
@@ -37,6 +42,7 @@ export async function POST(req: Request) {
 
   const obj = (body ?? {}) as Record<string, unknown>;
   const fullName = clean(obj.fullName, 120);
+  const nickname = clean(obj.nickname, 80) || null;
   const email = clean(obj.email, 200);
   const phone = clean(obj.phone, 60) || null;
   const kindRaw = clean(obj.kind, 32);
@@ -49,7 +55,7 @@ export async function POST(req: Request) {
   const message = clean(obj.message, 600) || null;
   const membershipYear = londonCalendarYear();
   const userAgent = clean(req.headers.get("user-agent") ?? "", 240) || null;
-  const membershipFee = visit.membershipFeeGbp;
+  const membershipFee = getMembershipFeeGbp();
   const membershipLink = clean(getMembershipPaymentUrl(), 500);
   const donationLink = clean(getDonationPaymentUrl(), 500) || membershipLink;
   const sumupUrl =
@@ -89,6 +95,7 @@ export async function POST(req: Request) {
 
   const row = {
     full_name: fullName,
+    nickname,
     email: email || null,
     phone,
     kind,

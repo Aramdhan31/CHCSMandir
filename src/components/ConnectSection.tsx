@@ -34,7 +34,7 @@ export function ConnectSection() {
       id="connect"
       className="border-t border-gold/15 bg-parchment-muted/40 py-12 sm:py-16 md:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="font-display text-3xl font-semibold tracking-tight text-deep sm:text-4xl">
           {connect.sectionTitle}
         </h2>

@@ -57,7 +57,7 @@ export function SiteHeader() {
       id="site-header"
       className="sticky top-0 z-50 border-b border-gold/25 bg-deep text-parchment shadow-[0_8px_30px_-12px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)]"
     >
-      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 py-2.5 sm:gap-3 sm:py-3">
           <Link
             href="/#home"
@@ -83,25 +83,22 @@ export function SiteHeader() {
                 className="navbar-logo block h-10 w-auto max-h-10 object-contain sm:h-12 sm:max-h-12 lg:h-14 lg:max-h-14"
               />
             </span>
-            {/* Phones: short mark. sm–lg: two-line name. */}
+            {/* Full society name on all sizes (two lines when possible). */}
             <span className="min-w-0 font-display leading-tight text-gold">
-              <span className="block truncate text-sm font-semibold sm:hidden">
-                {site.nameShort}
-              </span>
-              <span className="hidden flex-col sm:flex">
-                {navName ? (
-                  <>
-                    <span className="text-xs font-semibold sm:text-sm lg:text-base">
-                      {navName.line1}
-                    </span>
-                    <span className="text-center text-xs font-semibold sm:text-sm lg:text-base">
-                      {navName.line2}
-                    </span>
-                  </>
-                ) : (
-                  <span className="truncate text-sm font-semibold">{site.nameFull}</span>
-                )}
-              </span>
+              {navName ? (
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[0.7rem] font-semibold sm:text-sm lg:text-base">
+                    {navName.line1}
+                  </span>
+                  <span className="truncate text-center text-[0.7rem] font-semibold sm:text-sm lg:text-base">
+                    {navName.line2}
+                  </span>
+                </span>
+              ) : (
+                <span className="block truncate text-sm font-semibold lg:text-base">
+                  {site.nameFull}
+                </span>
+              )}
             </span>
           </Link>
 

@@ -13,6 +13,7 @@ export type OnlinePaymentIntent = {
   id: string;
   createdAt: string;
   fullName: string;
+  nickname: string | null;
   email: string | null;
   phone: string | null;
   kind: "membership" | "donation" | "membership_donation";
@@ -30,10 +31,17 @@ async function assertMembershipRead() {
   if (!role) throw new Error("Not signed in to memberships admin.");
 }
 
+async function assertMembershipEdit() {
+  const jar = await cookies();
+  const role = parseMembershipsRole(jar.get(MEMBERSHIPS_ADMIN_COOKIE)?.value);
+  if (role !== "edit") throw new Error("View-only session cannot change records.");
+}
+
 type IntentRow = {
   id: string;
   created_at: string;
   full_name: string;
+  nickname: string | null;
   email: string | null;
   phone: string | null;
   kind: "membership" | "donation" | "membership_donation" | string;
@@ -56,6 +64,7 @@ function rowToIntent(r: IntentRow): OnlinePaymentIntent {
     id: r.id,
     createdAt: r.created_at,
     fullName: r.full_name,
+    nickname: r.nickname?.trim() ? r.nickname : null,
     email: r.email,
     phone: r.phone,
     kind,
@@ -77,12 +86,22 @@ export async function listOnlinePaymentIntentsAction(): Promise<OnlinePaymentInt
   const { data, error } = await sb
     .from(TABLE)
     .select(
-      "id,created_at,full_name,email,phone,kind,amount_gbp,donation_amount_gbp,membership_year,message,user_agent,sumup_url",
+      "id,created_at,full_name,nickname,email,phone,kind,amount_gbp,donation_amount_gbp,membership_year,message,user_agent,sumup_url",
     )
     .order("created_at", { ascending: false })
     .limit(1000);
 
   if (error) throw new Error(error.message);
   return ((data as IntentRow[] | null) ?? []).map(rowToIntent);
+}
+
+export async function deleteOnlinePaymentIntentAction(id: string): Promise<void> {
+  await assertMembershipEdit();
+  const sb = getSupabaseServiceRole();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const trimmed = id.trim();
+  if (!trimmed) throw new Error("Missing submission id.");
+  const { error } = await sb.from(TABLE).delete().eq("id", trimmed);
+  if (error) throw new Error(error.message);
 }
 

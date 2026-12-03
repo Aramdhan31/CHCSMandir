@@ -8,7 +8,7 @@ const ABOUT_IMAGE_HEIGHT = 1067;
 export function AboutSection() {
   return (
     <section id="about" className="bg-parchment-muted/50 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/*
           Heading on its own row; image shares a row with prose only (aligns with first paragraph).
           No client-side measurement — avoids resize/hydration “spazzing”.

@@ -13,7 +13,7 @@ export default function AdminMembershipsLayout({
   return (
     <div className="min-h-screen bg-parchment bg-grain text-ink">
       <header className="border-b border-gold/25 bg-deep/95 text-parchment">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="font-display text-sm font-semibold uppercase tracking-wide text-gold">
               {site.nameShort} — committee
@@ -44,7 +44,7 @@ export default function AdminMembershipsLayout({
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">{children}</div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</div>
     </div>
   );
 }
