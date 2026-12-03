@@ -8,6 +8,7 @@ import { aboutPageMeta, site } from "@/content/site";
 export const metadata: Metadata = {
   title: aboutPageMeta.documentTitle,
   description: `${aboutPageMeta.description} ${site.nameFull}.`,
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

@@ -8,6 +8,7 @@ import { leadership, leadershipPageMeta, site } from "@/content/site";
 export const metadata: Metadata = {
   title: leadershipPageMeta.documentTitle,
   description: `${leadership.intro} — ${site.nameFull}.`,
+  alternates: { canonical: "/executive-committee" },
 };
 
 export default function ExecutiveCommitteePage() {

@@ -5,6 +5,13 @@ import sharp from "sharp";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
+
+/** Preferred: mandir interior photo (nice circular tab icon). */
+const PHOTO_CANDIDATES = [
+  path.join(root, "public", "temple-main-hall-1.jpg"),
+  path.join(root, "public", "temple-interior.jpg"),
+  path.join(root, "public", "temple-main-hall-2.jpg"),
+];
 const faviconPreferred = path.join(root, "public", "favicon.png");
 const logoNav = path.join(root, "public", "logo-nav.png");
 
@@ -14,6 +21,11 @@ const APPLE_ICON = 512;
 /** Scale art up before fitting (logo-derived assets are sparse). Dedicated favicon art is usually tighter. */
 const ZOOM_LOGO = 1.62;
 const ZOOM_FAVICON = 1.12;
+
+/** Brand colours from globals.css */
+const DEEP = { r: 0x3a, g: 0x24, b: 0x1b };
+const GOLD = { r: 0xb8, g: 0x86, b: 0x0b };
+const SAFFRON = { r: 0xd4, g: 0xa0, b: 0x17 };
 
 /** Looser than logo script — rescaled favicons blur edges; peel fringe / leftover plate. */
 const ICON_PEEL_TOLERANCE = 58;
@@ -190,6 +202,15 @@ async function achromaticPeelBuffer(buf) {
 }
 
 function resolveIconSource() {
+  for (const p of PHOTO_CANDIDATES) {
+    if (fs.existsSync(p)) {
+      return {
+        path: p,
+        label: path.relative(root, p).replace(/\\/g, "/"),
+        kind: "photo",
+      };
+    }
+  }
   if (fs.existsSync(faviconPreferred))
     return {
       path: faviconPreferred,
@@ -234,13 +255,128 @@ async function writeIcon(sourceBuf, size, outPath) {
     .toFile(outPath);
 }
 
+/**
+ * Square mandir photo with gold frame — opaque (best for Apple home-screen).
+ */
+async function writePhotoSquareIcon(sourcePath, size, outPath) {
+  const border = Math.max(3, Math.round(size * 0.045));
+  const inner = size - border * 2;
+  const photo = await sharp(sourcePath)
+    .rotate()
+    .resize(inner, inner, {
+      fit: "cover",
+      position: "attention",
+      kernel: sharp.kernel.lanczos3,
+    })
+    .modulate({ saturation: 1.08, brightness: 1.03 })
+    .sharpen({ sigma: 0.55 })
+    .png()
+    .toBuffer();
+
+  const frame = await sharp({
+    create: {
+      width: size,
+      height: size,
+      channels: 3,
+      background: GOLD,
+    },
+  })
+    .composite([
+      {
+        input: Buffer.from(
+          `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="${size}" height="${size}" fill="rgb(${SAFFRON.r},${SAFFRON.g},${SAFFRON.b})"/>
+            <rect x="${Math.max(1, Math.round(border * 0.35))}" y="${Math.max(1, Math.round(border * 0.35))}" width="${size - 2 * Math.max(1, Math.round(border * 0.35))}" height="${size - 2 * Math.max(1, Math.round(border * 0.35))}" fill="rgb(${GOLD.r},${GOLD.g},${GOLD.b})"/>
+          </svg>`,
+        ),
+        top: 0,
+        left: 0,
+      },
+      { input: photo, top: border, left: border },
+    ])
+    .png({ compressionLevel: 9 })
+    .toFile(outPath);
+
+  return frame;
+}
+
+/**
+ * Circular mandir photo with gold ring on deep fill — reads cleanly in browser tabs.
+ */
+async function writePhotoCircleIcon(sourcePath, size, outPath) {
+  const inset = Math.max(2, Math.round(size * 0.06));
+  const ring = Math.max(2, Math.round(size * 0.055));
+  const photoSize = size - inset * 2 - ring * 2;
+  const cx = size / 2;
+  const cy = size / 2;
+  const photoR = photoSize / 2;
+  const goldR = photoR + ring;
+
+  const photo = await sharp(sourcePath)
+    .rotate()
+    .resize(photoSize, photoSize, {
+      fit: "cover",
+      position: "attention",
+      kernel: sharp.kernel.lanczos3,
+    })
+    .modulate({ saturation: 1.1, brightness: 1.04 })
+    .sharpen({ sigma: 0.55 })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+
+  const mask = Buffer.from(
+    `<svg width="${photoSize}" height="${photoSize}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${photoR}" cy="${photoR}" r="${photoR}" fill="white"/>
+    </svg>`,
+  );
+  const circularPhoto = await sharp(photo)
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+
+  const disc = Buffer.from(
+    `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${cx}" cy="${cy}" r="${size / 2}" fill="rgb(${DEEP.r},${DEEP.g},${DEEP.b})"/>
+      <circle cx="${cx}" cy="${cy}" r="${goldR}" fill="rgb(${GOLD.r},${GOLD.g},${GOLD.b})"/>
+      <circle cx="${cx}" cy="${cy}" r="${goldR - ring * 0.42}" fill="rgb(${SAFFRON.r},${SAFFRON.g},${SAFFRON.b})"/>
+    </svg>`,
+  );
+
+  await sharp(disc)
+    .composite([
+      {
+        input: circularPhoto,
+        left: Math.round((size - photoSize) / 2),
+        top: Math.round((size - photoSize) / 2),
+      },
+    ])
+    .png({ compressionLevel: 9 })
+    .toFile(outPath);
+}
+
 async function main() {
   const src = resolveIconSource();
   if (!src) {
     console.log(
-      "Favicon: skipped (no public/favicon.png or public/logo-nav.png). Add public/favicon.png and run: npm run icons — or npm run logo (needs public/logo.png) then npm run icons",
+      "Favicon: skipped (no mandir photo, public/favicon.png, or public/logo-nav.png). Add a temple photo under public/ and run: npm run icons",
     );
     process.exit(0);
+  }
+
+  const iconOut = path.join(root, "src", "app", "icon.png");
+  const appleOut = path.join(root, "src", "app", "apple-icon.png");
+  const publicFav = path.join(root, "public", "favicon.png");
+
+  if (src.kind === "photo") {
+    await writePhotoCircleIcon(src.path, TAB_ICON, iconOut);
+    await writePhotoSquareIcon(src.path, APPLE_ICON, appleOut);
+    // Public copy for bookmarks / legacy links (same as tab icon).
+    await writePhotoCircleIcon(src.path, TAB_ICON, publicFav);
+    console.log(
+      `Wrote icon.png (${TAB_ICON}×${TAB_ICON} circle), apple-icon.png (${APPLE_ICON}×${APPLE_ICON} framed), public/favicon.png from ${src.label}`,
+    );
+    return;
   }
 
   let raw = await sharp(src.path).ensureAlpha().png().toBuffer();
@@ -248,12 +384,11 @@ async function main() {
     raw = await achromaticPeelBuffer(raw);
   }
 
-  const zoom =
-    src.kind === "favicon" ? ZOOM_FAVICON : ZOOM_LOGO;
+  const zoom = src.kind === "favicon" ? ZOOM_FAVICON : ZOOM_LOGO;
   const zoomed = await prepareZoomedSource(raw, zoom);
 
-  await writeIcon(zoomed, TAB_ICON, path.join(root, "src", "app", "icon.png"));
-  await writeIcon(zoomed, APPLE_ICON, path.join(root, "src", "app", "apple-icon.png"));
+  await writeIcon(zoomed, TAB_ICON, iconOut);
+  await writeIcon(zoomed, APPLE_ICON, appleOut);
 
   console.log(
     `Wrote icon.png (${TAB_ICON}×${TAB_ICON}) and apple-icon.png (${APPLE_ICON}×${APPLE_ICON}) from ${src.label} (zoom ${zoom}×)`,

@@ -4,13 +4,7 @@ import "./globals.css";
 import { HashScrollHandler } from "@/components/HashScrollHandler";
 import { ImagePrivacyGuard } from "@/components/ImagePrivacyGuard";
 import { brand, site } from "@/content/site";
-
-/** So tab icons / OG URLs resolve to this origin in dev (not production). */
-function metadataBaseUrl() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
-  return "https://www.chcstemple.org";
-}
+import { getSiteUrl } from "@/lib/siteUrl";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -31,20 +25,37 @@ export const viewport: Viewport = {
   themeColor: "#2a1810",
 };
 
+const siteUrl = getSiteUrl();
+const siteDescription = `${site.nameFull} — Hindu Temple at 16 Ostade Road, London SW2 2BB. ${site.tagline}`;
+
 export const metadata: Metadata = {
   title: {
     default: brand.appName,
     // Leading CHCS survives tab truncation (browsers usually clip the end first).
     template: `${site.nameShort} — %s`,
   },
-  description: `${site.nameFull} — Hindu Temple at 16 Ostade Road, London SW2 2BB. ${site.tagline}`,
-  metadataBase: new URL(metadataBaseUrl()),
+  description: siteDescription,
+  metadataBase: new URL(siteUrl),
   applicationName: brand.appName,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: `${site.nameShort} · ${brand.appName} · ${site.nameFull}`,
     description: site.tagline,
+    url: siteUrl,
+    siteName: site.nameFull,
     locale: "en_GB",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: brand.appName,
+    description: site.tagline,
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
   // Tab icons: `src/app/icon.png` + `apple-icon.png` (from `npm run icons`). Avoid duplicating
   // `icons` here — it can fight the file-based metadata API and confuse caching.

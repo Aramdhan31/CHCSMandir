@@ -14,7 +14,9 @@ export const site = {
 } as const;
 
 /**
- * Navbar uses `public/logo.png` as shown. Tab icons: prefer `public/favicon.png` → `npm run icons`; else `logo-nav.png` from `npm run logo`.
+ * Navbar uses `public/logo.png` as shown.
+ * Tab icons: `npm run icons` prefers a mandir interior photo (`temple-main-hall-1.jpg`, etc.),
+ * else `public/favicon.png`, else `logo-nav.png` from `npm run logo`.
  */
 export const brand = {
   /** Master asset: public/logo.png */
@@ -22,7 +24,7 @@ export const brand = {
   logoAlt: `${site.nameFull} — Om`,
   /** Ultra-short (e.g. legacy links); header uses site.nameFull */
   wordmark: site.nameShort,
-  /** Browser tab, install name, Open Graph short line — `npm run icons` uses public/favicon.png */
+  /** Browser tab, install name, Open Graph short line — icons from `npm run icons` */
   appName: "CHCS Temple",
 } as const;
 
