@@ -105,8 +105,10 @@ function downloadText(filename: string, text: string) {
 }
 
 const inputClass =
-  "mt-2 block w-full min-h-[3rem] rounded-xl border-2 border-earth/25 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2";
-const labelClass = "block text-lg font-semibold leading-snug text-deep";
+  "mt-2 block w-full min-h-12 rounded-xl border-2 border-earth/25 bg-white px-3 py-2.5 text-base text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2 sm:min-h-[3rem] sm:px-4 sm:py-3 sm:text-lg";
+const labelClass = "block text-base font-semibold leading-snug text-deep sm:text-lg";
+const actionBtnClass =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-base font-semibold transition sm:w-auto sm:min-h-[3.25rem] sm:px-6 sm:text-lg";
 
 function latestPaymentTooltip(payments: MembershipPayment[], memberId: string): string {
   const mine = payments.filter((p) => p.memberId === memberId).sort((a, b) => b.paidOn.localeCompare(a.paidOn));
@@ -487,13 +489,13 @@ export function MembershipRecordsPanel({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 text-lg leading-relaxed text-earth">
+    <div className="w-full space-y-6 text-base leading-relaxed text-earth sm:space-y-8 sm:text-lg">
       {!persistToSupabase ? (
         <div
-          className="rounded-2xl border-2 border-amber-800/40 bg-amber-100/90 px-5 py-4 text-base text-amber-950 sm:px-6 sm:text-lg"
+          className="rounded-2xl border-2 border-amber-800/40 bg-amber-100/90 px-4 py-3 text-sm text-amber-950 sm:px-6 sm:py-4 sm:text-lg"
           role="status"
         >
-          <p className="font-display text-lg font-bold text-deep sm:text-xl">Not saving to Supabase yet</p>
+          <p className="font-display text-base font-bold text-deep sm:text-xl">Not saving to Supabase yet</p>
           <p className="mt-2 leading-relaxed">
             Members and payments stay in <strong className="text-deep">this browser only</strong> until the server is
             configured to save to Supabase.
@@ -503,7 +505,7 @@ export function MembershipRecordsPanel({
 
       {savedNotice ? (
         <p
-          className="rounded-2xl border-2 border-green-800/25 bg-green-50 px-5 py-4 text-lg font-medium text-green-950"
+          className="rounded-2xl border-2 border-green-800/25 bg-green-50 px-4 py-3 text-base font-medium text-green-950 sm:px-5 sm:py-4 sm:text-lg"
           role="status"
         >
           Saved.
@@ -511,19 +513,19 @@ export function MembershipRecordsPanel({
       ) : null}
 
       {remoteError ? (
-        <p className="rounded-2xl border-2 border-red-900/25 bg-red-50 px-5 py-4 font-medium text-red-950" role="alert">
+        <p className="rounded-2xl border-2 border-red-900/25 bg-red-50 px-4 py-3 font-medium text-red-950 sm:px-5 sm:py-4" role="alert">
           {remoteError}
         </p>
       ) : null}
 
       {!canEdit ? (
-        <div className="rounded-2xl border-2 border-sky-800/25 bg-sky-50 px-5 py-4 text-lg text-sky-950 sm:px-6">
+        <div className="rounded-2xl border-2 border-sky-800/25 bg-sky-50 px-4 py-3 text-base text-sky-950 sm:px-6 sm:py-4 sm:text-lg">
           <p className="font-semibold text-deep">View-only</p>
           <p className="mt-2">Search and open a member to read their details and payment history.</p>
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-3">
         {canEdit ? (
           <button
             type="button"
@@ -531,7 +533,7 @@ export function MembershipRecordsPanel({
               setAddMemberOpen(true);
               setFormError(null);
             }}
-            className="inline-flex min-h-[3.25rem] items-center justify-center rounded-full bg-gold px-6 text-lg font-bold text-deep transition hover:bg-saffron"
+            className={`${actionBtnClass} bg-gold font-bold text-deep hover:bg-saffron`}
           >
             Add member
           </button>
@@ -540,7 +542,7 @@ export function MembershipRecordsPanel({
           type="button"
           disabled={busy}
           onClick={() => void onExport()}
-          className="min-h-[3.25rem] rounded-full border-2 border-earth/30 bg-white px-6 text-lg font-semibold text-deep transition hover:border-gold disabled:opacity-50"
+          className={`${actionBtnClass} border-2 border-earth/30 bg-white text-deep hover:border-gold disabled:opacity-50`}
         >
           Download spreadsheet
         </button>
@@ -557,7 +559,7 @@ export function MembershipRecordsPanel({
             </span>
             <label
               htmlFor="membership-csv-import"
-              className="inline-flex min-h-[3.25rem] cursor-pointer items-center justify-center rounded-full border-2 border-earth/30 bg-white px-6 text-lg font-semibold text-deep transition hover:border-gold"
+              className={`${actionBtnClass} cursor-pointer border-2 border-earth/30 bg-white text-deep hover:border-gold`}
             >
               Import spreadsheet
             </label>
@@ -565,7 +567,7 @@ export function MembershipRecordsPanel({
         ) : null}
         <Link
           href="/admin/logout"
-          className="inline-flex min-h-[3.25rem] items-center justify-center rounded-full border-2 border-earth/30 px-6 text-lg font-semibold text-deep transition hover:border-gold"
+          className={`${actionBtnClass} border-2 border-earth/30 text-deep hover:border-gold`}
         >
           Sign out
         </Link>
@@ -578,8 +580,8 @@ export function MembershipRecordsPanel({
       ) : null}
 
       {addMemberOpen ? (
-        <div className="rounded-2xl border-2 border-gold/30 bg-white/95 p-6 shadow-sm">
-          <h2 className="font-display text-2xl font-bold text-deep">New member — contact only</h2>
+        <div className="rounded-2xl border-2 border-gold/30 bg-white/95 p-4 shadow-sm sm:p-6">
+          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">New member — contact only</h2>
           <p className="mt-2 text-base text-earth">
             Save their details first. Then open them in the list below to add yearly payments.
           </p>
@@ -663,12 +665,12 @@ export function MembershipRecordsPanel({
               />
             </label>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <button
               type="button"
               disabled={busy}
               onClick={() => void submitNewMember()}
-              className="rounded-full bg-gold px-8 py-3 text-lg font-bold text-deep disabled:opacity-50"
+              className={`${actionBtnClass} bg-gold font-bold text-deep disabled:opacity-50`}
             >
               Save member
             </button>
@@ -678,7 +680,7 @@ export function MembershipRecordsPanel({
                 setAddMemberOpen(false);
                 setFormError(null);
               }}
-              className="rounded-full border-2 border-earth/30 px-8 py-3 text-lg font-semibold"
+              className={`${actionBtnClass} border-2 border-earth/30`}
             >
               Cancel
             </button>
@@ -686,9 +688,9 @@ export function MembershipRecordsPanel({
         </div>
       ) : null}
 
-      <section className="rounded-2xl border-2 border-gold/30 bg-white/95 p-5 shadow-sm sm:p-6">
-        <h2 className="font-display text-2xl font-bold text-deep">Members</h2>
-        <p className="mt-2 text-base text-earth sm:text-lg">
+      <section className="rounded-2xl border-2 border-gold/30 bg-white/95 p-4 shadow-sm sm:p-6">
+        <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Members</h2>
+        <p className="mt-2 text-sm text-earth sm:text-lg">
           Sorted A–Z by <strong className="text-deep">surname</strong>. The list only shows name + latest payment —
           <strong className="text-deep"> phone, postal address, and email</strong> appear after you{" "}
           <strong className="text-deep">open</strong> someone. You can still search by phone or postcode; those
@@ -721,17 +723,17 @@ export function MembershipRecordsPanel({
                     type="button"
                     title={latestPaymentTooltip(payments, m.id)}
                     onClick={() => setSelectedId(active ? null : m.id)}
-                    className={`w-full px-4 py-4 text-left transition ${
+                    className={`w-full px-3 py-3.5 text-left transition sm:px-4 sm:py-4 ${
                       active ? "bg-amber-50/90" : "hover:bg-parchment-muted/50"
                     }`}
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold uppercase tracking-wide text-gold-dim">Surname · A–Z</p>
-                      <p className="truncate font-display text-xl font-semibold text-deep">
+                      <p className="truncate font-display text-lg font-semibold text-deep sm:text-xl">
                         {m.surname.trim() ? displaySurname(m.surname) : "—"}
                       </p>
-                      <p className="truncate text-base text-earth">{m.fullName}</p>
-                      <p className="mt-1 truncate text-xs text-earth/75">{latestPaymentOneLine(payments, m.id)}</p>
+                      <p className="truncate text-sm text-earth sm:text-base">{m.fullName}</p>
+                      <p className="mt-1 break-words text-xs text-earth/75">{latestPaymentOneLine(payments, m.id)}</p>
                       <p className="mt-2 text-xs font-medium text-gold-dim">
                         {active ? "Open — tap again to close" : "Tap for contact & payment history"}
                       </p>
@@ -747,7 +749,7 @@ export function MembershipRecordsPanel({
       {selected ? (
         <section
           ref={memberDetailRef}
-          className="space-y-6 rounded-2xl border-2 border-gold/25 bg-white/95 p-6 shadow-sm"
+          className="space-y-5 rounded-2xl border-2 border-gold/25 bg-white/95 p-4 shadow-sm sm:space-y-6 sm:p-6"
           aria-label="Selected member"
         >
           {canEdit ? null : (
@@ -779,18 +781,18 @@ export function MembershipRecordsPanel({
           <div>
             <h3 className="font-display text-xl font-semibold text-deep">Membership history</h3>
             {canEdit ? (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
                 <button
                   type="button"
                   onClick={() => openAddPayment("new_member")}
-                  className="rounded-full border-2 border-gold/50 px-4 py-2 text-sm font-semibold text-deep"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-gold/50 px-4 py-2 text-sm font-semibold text-deep sm:w-auto"
                 >
                   Add first / new membership payment
                 </button>
                 <button
                   type="button"
                   onClick={() => openAddPayment("yearly_renewal")}
-                  className="rounded-full border-2 border-earth/25 px-4 py-2 text-sm font-semibold text-deep"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-earth/25 px-4 py-2 text-sm font-semibold text-deep sm:w-auto"
                 >
                   Add renewal payment
                 </button>
@@ -928,12 +930,12 @@ export function MembershipRecordsPanel({
                   />
                 </label>
               </div>
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void savePayment()}
-                  className="rounded-full bg-gold px-8 py-3 font-bold text-deep disabled:opacity-50"
+                  className={`${actionBtnClass} bg-gold font-bold text-deep disabled:opacity-50`}
                 >
                   Save payment
                 </button>
@@ -943,7 +945,7 @@ export function MembershipRecordsPanel({
                     setPayOpen(false);
                     setFormError(null);
                   }}
-                  className="rounded-full border-2 border-earth/25 px-8 py-3 font-semibold"
+                  className={`${actionBtnClass} border-2 border-earth/25`}
                 >
                   Cancel
                 </button>

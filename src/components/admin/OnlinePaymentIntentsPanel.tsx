@@ -112,10 +112,10 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
   );
 
   return (
-    <div className="space-y-8 text-earth">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6 text-earth sm:space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0 max-w-2xl">
-          <h2 className="font-display text-3xl font-bold text-deep">Online memberships</h2>
+          <h2 className="font-display text-2xl font-bold text-deep sm:text-3xl">Online memberships</h2>
           <p className="mt-2 text-sm leading-relaxed text-earth">
             Details people enter <strong className="text-deep">before</strong> they are sent to SumUp.
           </p>
@@ -124,7 +124,7 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
           type="button"
           disabled={busy}
           onClick={() => void refresh()}
-          className="inline-flex min-h-11 items-center justify-center border-b-2 border-earth/30 px-1 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center border-b-2 border-earth/30 px-1 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50 sm:w-auto"
         >
           Refresh
         </button>
@@ -140,7 +140,7 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
           value={search}
           onChange={(ev) => setSearch(ev.target.value)}
           placeholder="Search name, nickname, email, phone, year, note…"
-          className="block w-full border-0 border-b border-earth/25 bg-transparent px-0 py-3 text-ink outline-none placeholder:text-earth/45 focus:border-gold"
+          className="block w-full min-h-12 border-0 border-b border-earth/25 bg-transparent px-0 py-3 text-base text-ink outline-none placeholder:text-earth/45 focus:border-gold"
         />
       </div>
 
@@ -163,28 +163,28 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
                 className="grid gap-3 py-5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-start sm:gap-6"
               >
                 <div className="min-w-0">
-                  <p className="font-display text-lg font-bold text-deep">{r.fullName}</p>
+                  <p className="font-display text-base font-bold text-deep sm:text-lg">{r.fullName}</p>
                   {r.nickname ? (
                     <p className="mt-0.5 text-sm text-earth/80">Known as {r.nickname}</p>
                   ) : null}
-                  <p className="mt-2 text-sm text-earth">
+                  <p className="mt-2 break-words text-sm text-earth">
                     {[r.email, r.phone].filter(Boolean).join(" · ") || "No email or phone"}
                   </p>
                   {r.message?.trim() ? (
-                    <p className="mt-2 text-sm text-earth/80">{r.message}</p>
+                    <p className="mt-2 break-words text-sm text-earth/80">{r.message}</p>
                   ) : null}
                 </div>
 
                 <div className="min-w-0 text-sm text-earth">
                   <p>{formatKindLabel(r.kind)}</p>
-                  <p className="mt-1 font-semibold text-deep">{formatAmountCell(r)}</p>
+                  <p className="mt-1 break-words font-semibold text-deep">{formatAmountCell(r)}</p>
                   <p className="mt-1 text-earth/75">
                     Year {r.membershipYear ?? "—"}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-start gap-3 sm:flex-col sm:items-end sm:gap-2">
-                  <p className="text-sm whitespace-nowrap text-earth/75">
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2">
+                  <p className="text-sm text-earth/75">
                     {formatDateTime(r.createdAt)}
                   </p>
                   {canEdit ? (
@@ -192,7 +192,7 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
                       type="button"
                       disabled={deletingId === r.id}
                       onClick={() => void onDelete(r)}
-                      className="text-sm font-semibold text-red-900/80 underline-offset-2 transition hover:text-red-950 hover:underline disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center px-1 text-sm font-semibold text-red-900/80 underline-offset-2 transition hover:text-red-950 hover:underline disabled:opacity-50"
                     >
                       {deletingId === r.id ? "Deleting…" : "Delete"}
                     </button>

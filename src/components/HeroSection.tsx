@@ -30,7 +30,7 @@ export function HeroSection() {
       <div
         className={`relative mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-6 lg:py-8 ${heroViewportClass}`}
       >
-        <div className="mx-auto mb-3 max-w-full shrink-0 select-none text-center sm:mb-4 lg:mb-5">
+        <div className="mx-auto mb-3 max-w-full shrink-0 select-none text-center sm:mb-4 lg:mb-5 lg:mt-3 xl:mt-4">
           <p
             className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-[2.75rem] sm:text-6xl sm:leading-none md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem]`}
             role="img"

@@ -75,27 +75,27 @@ export default async function AdminLoginPage({ searchParams }: Props) {
   return (
     <div className="min-h-screen bg-parchment bg-grain text-ink">
       <header className="border-b border-gold/25 bg-deep/95 text-parchment">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
-            <p className="font-display text-sm font-semibold uppercase tracking-wide text-gold">
+            <p className="font-display text-xs font-semibold uppercase tracking-wide text-gold sm:text-sm">
               {site.nameShort} — committee
             </p>
-            <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
+            <h1 className="font-display text-xl font-bold leading-tight sm:text-3xl">
               {signInHeading(nextPath)}
             </h1>
           </div>
           <Link
             href="/"
-            className="shrink-0 rounded-full border-2 border-gold/50 px-4 py-2.5 text-base font-semibold text-gold transition hover:border-gold hover:text-parchment"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-gold/50 px-4 py-2.5 text-sm font-semibold text-gold transition hover:border-gold hover:text-parchment sm:w-auto sm:min-h-0 sm:text-base"
           >
-            ← Main site
+            ← Site
           </Link>
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="rounded-2xl border-2 border-gold/25 bg-white/90 p-5 shadow-sm sm:p-10">
-          <p className="text-lg leading-relaxed text-earth sm:text-xl">{signInIntro(nextPath)}</p>
+      <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-10">
+        <div className="rounded-2xl border-2 border-gold/25 bg-white/90 p-4 shadow-sm sm:p-10">
+          <p className="text-base leading-relaxed text-earth sm:text-xl">{signInIntro(nextPath)}</p>
           {isDev ? (
             <p className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-base text-amber-950 sm:text-lg">
               <strong className="font-semibold">Local development:</strong> how PINs are configured

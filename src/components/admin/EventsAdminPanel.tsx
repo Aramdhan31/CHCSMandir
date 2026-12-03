@@ -427,8 +427,8 @@ export function EventsAdminPanel({
       ) : null}
 
       {authed && useSupabase ? (
-        <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-6 shadow-sm sm:p-10">
-          <h2 className="font-display text-2xl font-bold text-deep">Recurring home-page cards</h2>
+        <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-4 shadow-sm sm:p-10">
+          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Recurring home-page cards</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-earth/90">
             These two cards look like the other event posters. Dates usually follow the repeating pattern in
             code (automatic). From here you can hide a card, skip the <em>current</em> next date when that
@@ -451,7 +451,7 @@ export function EventsAdminPanel({
               return (
                 <div
                   key={r.kind}
-                  className="rounded-xl border border-earth/15 bg-parchment-muted/35 p-5 sm:p-6"
+                  className="rounded-xl border border-earth/15 bg-parchment-muted/35 p-4 sm:p-6"
                 >
                   <h3 className="font-display text-lg font-semibold text-deep">{help.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-earth/90">{help.description}</p>
@@ -555,7 +555,7 @@ export function EventsAdminPanel({
                             tidy up.
                           </p>
                         ) : null}
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
                           {r.skip_occurrence_date &&
                           r.computed_next_iso &&
                           r.skip_occurrence_date === r.computed_next_iso ? (
@@ -563,7 +563,7 @@ export function EventsAdminPanel({
                               type="button"
                               disabled={saving || busy}
                               onClick={() => void toggleRecurringSkip(r.kind, false)}
-                              className="rounded-full border border-earth/25 bg-white px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep disabled:opacity-60"
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-earth/25 bg-white px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep disabled:opacity-60 sm:w-auto"
                             >
                               Clear skip
                             </button>
@@ -572,7 +572,7 @@ export function EventsAdminPanel({
                               type="button"
                               disabled={saving || busy}
                               onClick={() => void toggleRecurringSkip(r.kind, true)}
-                              className="rounded-full border border-gold/40 bg-gold/15 px-4 py-2 text-sm font-semibold text-deep transition hover:bg-gold/25 disabled:opacity-60"
+                              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-gold/40 bg-gold/15 px-4 py-2 text-left text-sm font-semibold text-deep transition hover:bg-gold/25 disabled:opacity-60 sm:w-auto sm:text-center"
                             >
                               Next occurrence cancelled — show the one after
                             </button>
@@ -587,7 +587,7 @@ export function EventsAdminPanel({
                       type="button"
                       onClick={() => void saveRecurringRow(r.kind)}
                       disabled={saving || busy}
-                      className="rounded-full bg-deep px-6 py-2.5 text-sm font-bold text-parchment transition hover:bg-earth disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-deep px-6 py-2.5 text-sm font-bold text-parchment transition hover:bg-earth disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                     >
                       {saving ? "Saving…" : `Save — ${help.title}`}
                     </button>
@@ -606,12 +606,12 @@ export function EventsAdminPanel({
         </div>
       ) : null}
 
-      <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-6 shadow-sm sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold text-deep">Add an event</h2>
+      <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-4 shadow-sm sm:p-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Add an event</h2>
           <a
             href="/admin/logout"
-            className="rounded-full border-2 border-earth/25 px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-earth/25 px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep sm:w-auto"
           >
             Log out
           </a>
@@ -751,12 +751,12 @@ export function EventsAdminPanel({
             ) : null}
           </label>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="grid grid-cols-1 gap-2 pt-1 sm:flex sm:flex-wrap sm:gap-3">
             <button
               type="button"
               onClick={() => void onSubmit()}
               disabled={busy}
-              className="rounded-full bg-gold px-6 py-3 text-base font-bold text-deep transition hover:bg-saffron disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-base font-bold text-deep transition hover:bg-saffron disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {busy ? "Saving…" : editingId ? "Save changes" : "Add event"}
             </button>
@@ -764,7 +764,7 @@ export function EventsAdminPanel({
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-full border-2 border-earth/25 px-6 py-3 text-base font-semibold text-earth transition hover:border-gold/60 hover:text-deep"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 border-earth/25 px-6 py-3 text-base font-semibold text-earth transition hover:border-gold/60 hover:text-deep sm:w-auto"
               >
                 Cancel
               </button>
@@ -808,18 +808,18 @@ export function EventsAdminPanel({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gold/20 bg-white/70 p-6 shadow-sm sm:p-8">
-        <h3 className="font-display text-xl font-semibold text-deep">Events</h3>
+      <div className="rounded-2xl border border-gold/20 bg-white/70 p-4 shadow-sm sm:p-8">
+        <h3 className="font-display text-lg font-semibold text-deep sm:text-xl">Events</h3>
         {sorted.length === 0 ? (
           <p className="mt-3 text-earth">No events yet.</p>
         ) : (
-          <ul className="mt-6 space-y-4">
+          <ul className="mt-5 space-y-3 sm:mt-6 sm:space-y-4">
             {sorted.map((ev) => (
               <li
                 key={ev.id}
-                className="rounded-2xl border border-earth/15 bg-white/90 p-5 shadow-sm"
+                className="rounded-2xl border border-earth/15 bg-white/90 p-4 shadow-sm sm:p-5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-gold-dim">
                       {formatDateTimeLabel(ev.date, ev.time)}
@@ -831,12 +831,12 @@ export function EventsAdminPanel({
                       <p className="mt-2 text-sm leading-relaxed text-earth/85">{ev.summary}</p>
                     ) : null}
                     {ev.imageSrc ? (
-                      <p className="mt-2 text-xs text-earth/70">
+                      <p className="mt-2 break-all text-xs text-earth/70">
                         Image: <code className="text-[0.7rem]">{ev.imageSrc}</code>
                       </p>
                     ) : null}
                   </div>
-                  <div className="flex shrink-0 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -848,7 +848,7 @@ export function EventsAdminPanel({
                         setImageSrc(ev.imageSrc ?? "");
                         setPendingImageFile(null);
                       }}
-                      className="rounded-full border border-earth/25 px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-earth/25 px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep"
                     >
                       Edit
                     </button>
@@ -874,7 +874,7 @@ export function EventsAdminPanel({
                           setEvents((prev) => prev.filter((x) => x.id !== ev.id));
                         })();
                       }}
-                      className="rounded-full border border-red-900/20 bg-red-50 px-4 py-2 text-sm font-semibold text-red-950 transition hover:border-red-900/35"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-red-900/20 bg-red-50 px-4 py-2 text-sm font-semibold text-red-950 transition hover:border-red-900/35"
                     >
                       Delete
                     </button>
