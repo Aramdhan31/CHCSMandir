@@ -17,6 +17,7 @@ export default function AdminMembershipsLayout({
         { href: "/admin/memberships", label: "Members" },
         { href: "/admin/memberships/online", label: "Online" },
         { href: "/admin", label: "Home" },
+        { href: "/admin/logout", label: "Log out" },
         { href: "/", label: "Site" },
       ]}
     >

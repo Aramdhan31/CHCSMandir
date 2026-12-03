@@ -15,6 +15,10 @@ import { loadAdminEvents, saveAdminEvents } from "@/lib/events/localStorageStore
 import { recurringEventTitles } from "@/content/site";
 import { formatAdminDate } from "@/lib/admin/formatAdminDate";
 
+const eventFieldClass =
+  "box-border block w-full min-h-14 rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base leading-normal text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2";
+const eventLabelClass = "mb-2 block text-base font-semibold text-deep";
+
 const RECURRING_DEFAULTS: AdminRecurringSetting[] = [
   {
     kind: "monthly_satsang",
@@ -604,22 +608,22 @@ export function EventsAdminPanel({
 
         <div className="mt-5 grid gap-4 sm:mt-8 sm:gap-5">
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-deep">Title</span>
+            <span className={eventLabelClass}>Title</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className={eventFieldClass}
               placeholder="e.g. Diwali celebration"
             />
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-base font-semibold text-deep">Date</span>
+            <span className={eventLabelClass}>Date</span>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full min-h-14 rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className={`${eventFieldClass} appearance-none`}
             />
             {date ? (
               <span className="mt-2 block text-base font-medium text-deep">
@@ -629,35 +633,35 @@ export function EventsAdminPanel({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-base font-semibold text-deep">Time (optional)</span>
+            <span className={eventLabelClass}>Time (optional)</span>
             <input
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="w-full min-h-14 rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-lg text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className={`${eventFieldClass} appearance-none`}
             />
             <p className="mt-2 text-base text-earth/80">Leave blank if there’s no specific start time.</p>
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-deep">
+            <span className={eventLabelClass}>
               Summary (optional)
             </span>
             <textarea
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
-              className="w-full resize-y rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className={`${eventFieldClass} min-h-[6.5rem] resize-y`}
               placeholder="Short description (1–3 sentences). Leave blank if you want."
             />
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-deep">Image (optional)</span>
+            <span className={eventLabelClass}>Image (optional)</span>
             <input
               type="file"
               accept="image/*,.heic,.heif"
-              className="block w-full rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
+              className={eventFieldClass}
               onChange={(e) => {
                 const f = e.currentTarget.files?.[0];
                 if (!f) return;
@@ -716,12 +720,12 @@ export function EventsAdminPanel({
             ) : null}
 
             <div className="mt-3">
-            <input
-              value={imageSrc}
-              onChange={(e) => setImageSrc(e.target.value)}
-              className="w-full rounded-xl border-2 border-earth/20 bg-white px-4 py-3 text-base text-ink outline-none ring-gold/40 focus:border-gold focus:ring-2"
-              placeholder="e.g. /events/diwali.jpg (in public/) or https://…"
-            />
+              <input
+                value={imageSrc}
+                onChange={(e) => setImageSrc(e.target.value)}
+                className={eventFieldClass}
+                placeholder="e.g. /events/diwali.jpg (in public/) or https://…"
+              />
             </div>
 
             {imageSrc.trim() || pendingImageFile ? (
