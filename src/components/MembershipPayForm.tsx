@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatLondonDateLong, londonCalendarYear } from "@/lib/londonCalendar";
-import { visit } from "@/content/site";
+import { getDonationPaymentUrl, getMembershipPaymentUrl, visit } from "@/content/site";
 
 type PaymentChoice = "membership" | "membership_donation" | "donation";
 
@@ -52,7 +52,11 @@ export function MembershipPayForm() {
     return () => window.clearInterval(id);
   }, []);
 
-  const paymentUrl = visit.membershipPaymentUrl;
+  /** Membership → dated SumUp link; donation / combo → open-amount (or same fallback). */
+  const paymentUrl =
+    paymentChoice === "membership"
+      ? getMembershipPaymentUrl()
+      : getDonationPaymentUrl();
 
   const payload = useMemo(() => {
     const base = {
@@ -122,13 +126,14 @@ export function MembershipPayForm() {
             .then((j) => (j && typeof j.error === "string" ? j.error : "Could not save your details."))
             .catch(() => "Could not save your details.");
           setError(msg);
+          setBusy(false);
           return;
         }
       } catch {
         setError("Could not save your details. Please try again.");
+        setBusy(false);
         return;
       }
-      setBusy(false);
       window.location.href = paymentUrl;
     },
     [donationExtraGbp, donationOnlyGbp, paymentChoice, paymentUrl, payload],
@@ -230,30 +235,42 @@ export function MembershipPayForm() {
               </label>
 
               {paymentChoice === "membership" ? (
-                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-earth/15 bg-parchment-muted/40 px-2 py-1.5 text-xs text-earth sm:gap-2 sm:px-3 sm:py-2">
-                  <span className="font-medium text-deep">Membership</span>
-                  <span className="tabular-nums rounded border border-earth/20 bg-white/80 px-2 py-0.5 font-semibold text-earth/55">
-                    £{fee.toFixed(2)}
-                  </span>
-                  <span className="text-earth/70 max-sm:hidden">fixed — no amount field.</span>
-                  <span className="text-earth/65 sm:hidden">fixed</span>
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-earth/15 bg-parchment-muted/40 px-2 py-1.5 text-xs text-earth sm:gap-2 sm:px-3 sm:py-2">
+                    <span className="font-medium text-deep">Membership</span>
+                    <span className="tabular-nums rounded border border-earth/20 bg-white/80 px-2 py-0.5 font-semibold text-earth/55">
+                      £{fee.toFixed(2)}
+                    </span>
+                    <span className="text-earth/70">locked on SumUp — not editable.</span>
+                  </div>
                 </div>
               ) : null}
 
               {paymentChoice === "donation" ? (
-                <label className="block">
-                  <span className={labelClass}>Donation (£)</span>
-                  <input
-                    required
-                    name="amountGbp"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={donationOnlyGbp}
-                    onChange={(ev) => setDonationOnlyGbp(ev.target.value)}
-                    className={`${inputClass} tabular-nums`}
-                    placeholder="e.g. 25"
-                  />
-                </label>
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className={labelClass}>Donation (£)</span>
+                    <input
+                      required
+                      name="amountGbp"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={donationOnlyGbp}
+                      onChange={(ev) => setDonationOnlyGbp(ev.target.value)}
+                      className={`${inputClass} tabular-nums`}
+                      placeholder="e.g. 25"
+                    />
+                  </label>
+                  {parsePositiveGbp(donationOnlyGbp) !== null ? (
+                    <p className="rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 text-xs leading-snug text-deep">
+                      On the next screen, enter{" "}
+                      <strong className="tabular-nums">
+                        £{parsePositiveGbp(donationOnlyGbp)!.toFixed(2)}
+                      </strong>{" "}
+                      exactly.
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
 
               {paymentChoice === "membership_donation" ? (
@@ -291,14 +308,21 @@ export function MembershipPayForm() {
                     </label>
                   </div>
                   {comboTotal !== null && extraParsed !== null ? (
-                    <p className="text-xs tabular-nums text-earth">
-                      <span className="font-semibold text-deep">Total</span>{" "}
-                      <span className="text-gold-dim">£{comboTotal.toFixed(2)}</span>
-                      <span className="text-earth/70">
-                        {" "}
-                        (£{fee.toFixed(2)} + £{extraParsed.toFixed(2)})
-                      </span>
-                    </p>
+                    <div className="space-y-1.5">
+                      <p className="text-xs tabular-nums text-earth">
+                        <span className="font-semibold text-deep">Total</span>{" "}
+                        <span className="text-gold-dim">£{comboTotal.toFixed(2)}</span>
+                        <span className="text-earth/70">
+                          {" "}
+                          (£{fee.toFixed(2)} + £{extraParsed.toFixed(2)})
+                        </span>
+                      </p>
+                      <p className="rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 text-xs leading-snug text-deep">
+                        SumUp will ask you to type an amount — enter{" "}
+                        <strong className="tabular-nums">£{comboTotal.toFixed(2)}</strong> exactly
+                        (membership + donation in one payment).
+                      </p>
+                    </div>
                   ) : (
                     <p className="text-[0.7rem] text-earth/70">
                       Donation on top of membership is required.
@@ -361,10 +385,16 @@ export function MembershipPayForm() {
               disabled={busy}
               className="inline-flex w-full min-h-[2.5rem] items-center justify-center rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-deep shadow-sm transition hover:bg-saffron disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Saving…" : "Continue to secure payment"}
+              {busy
+                ? "Saving…"
+                : paymentChoice === "membership"
+                  ? `Pay £${fee.toFixed(2)} membership`
+                  : "Continue to secure payment"}
             </button>
             <p className="text-center text-[0.65rem] leading-snug text-earth/75">
-              Then SumUp — guest checkout is fine.
+              {paymentChoice === "membership"
+                ? "Next: SumUp with the membership amount locked."
+                : "Next: SumUp — enter the amount shown above. Guest checkout is fine."}
             </p>
           </div>
 

@@ -3,6 +3,8 @@
  * Optional preview strip: set NEXT_PUBLIC_PREVIEW_BANNER in .env.local
  */
 
+import { londonDateKey } from "@/lib/londonCalendar";
+
 export const previewBanner =
   process.env.NEXT_PUBLIC_PREVIEW_BANNER?.trim() || null;
 
@@ -756,10 +758,23 @@ export const visit = {
     "If you’d like to join, donate, or support the community in other ways, please email om@chcstemple.org or use the contact form in the Visit us section further down this page.",
     "Thank you for your support!",
   ],
-  /** Yearly membership fee (GBP) — keep in sync with SumUp / treasurer expectations. */
+  /** Yearly membership fee (GBP) — keep in sync with the fixed SumUp membership link. */
   membershipFeeGbp: 20,
   membershipPaymentLabel: "Pay membership / donate",
-  membershipPaymentUrl: "https://pay.sumup.com/b2c/QNA3A6QO",
+  /**
+   * SumUp membership links (Europe/London calendar):
+   * - until 31 Dec 2026 → `membershipPaymentUrlUntil2027`
+   * - from 1 Jan 2027 (no expiry) → `membershipPaymentUrlFrom2027`
+   * Prefer `getMembershipPaymentUrl()` rather than reading these raw.
+   */
+  membershipPaymentUrlUntil2027: "https://pay.sumup.com/r/s/QEJNK88O",
+  membershipPaymentUrlFrom2027: "https://pay.sumup.com/r/s/QIPMOMSK",
+  /**
+   * SumUp reusable **open-amount** link for donation-only and membership+donation totals
+   * (payer types the amount — we show the exact figure on our form first).
+   * If empty, falls back to `getMembershipPaymentUrl()`.
+   */
+  donationPaymentUrl: "",
   membershipPaymentNote: "Secure online payment (SumUp).",
   contactFormHeading: "For any enquiries please contact us",
   formLabels: {
@@ -777,6 +792,19 @@ export const visit = {
     "We have emailed a confirmation to the address you entered. If it is not in your inbox within a few minutes, check Junk or Spam and mark it as Not spam so future messages from CHCS Temple are not filtered. The Temple team has also been notified at om@chcstemple.org and will reply when they can.",
   formSendAnotherLabel: "Send another message",
 } as const;
+
+/** Active SumUp membership link for the London calendar day (switches 1 Jan 2027). */
+export function getMembershipPaymentUrl(now = new Date()): string {
+  return londonDateKey(now) >= 20270101
+    ? visit.membershipPaymentUrlFrom2027
+    : visit.membershipPaymentUrlUntil2027;
+}
+
+/** Donation / combo SumUp link — open-amount override, else current membership link. */
+export function getDonationPaymentUrl(now = new Date()): string {
+  const open = visit.donationPaymentUrl.trim();
+  return open || getMembershipPaymentUrl(now);
+}
 
 export const footer = {
   /** Short label (e.g. Connect section) */

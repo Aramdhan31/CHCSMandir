@@ -9,6 +9,19 @@ export function londonCalendarYear(now = new Date()): number {
   );
 }
 
+/** Compact London calendar key `YYYYMMDD` for date comparisons. */
+export function londonDateKey(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? "0");
+  return get("year") * 10000 + get("month") * 100 + get("day");
+}
+
 const londonDateLongFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London",
   weekday: "long",
