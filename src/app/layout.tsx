@@ -23,6 +23,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#2a1810",
+  viewportFit: "cover",
 };
 
 const siteUrl = getSiteUrl();

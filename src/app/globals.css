@@ -14,39 +14,38 @@
   --saffron: #d4a017;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   scroll-behavior: auto;
   overflow-x: hidden;
   max-width: 100%;
   /*
-    Fixed header + two-line wordmark + logo is taller than it looks — pad enough
-    so #visit / #events etc. sit fully below the bar (was clipping on “Visit”).
+    Sticky header + logo — pad enough so #visit / #events sit below the bar.
+    Phones/tablets use the hamburger (shorter bar); lg+ has the full link row.
   */
-  scroll-padding-top: max(9rem, env(safe-area-inset-top, 0px));
+  scroll-padding-top: max(5.5rem, calc(4.25rem + env(safe-area-inset-top, 0px)));
 }
 
 @media (min-width: 640px) {
   html {
-    scroll-padding-top: max(10rem, env(safe-area-inset-top, 0px));
+    scroll-padding-top: max(6.5rem, calc(5rem + env(safe-area-inset-top, 0px)));
   }
 }
 
-@media (min-width: 768px) {
-  html {
-    scroll-padding-top: max(10.5rem, env(safe-area-inset-top, 0px));
-  }
-}
-
-/* Laptops / small desktop — header row a bit taller; extra air under sticky nav */
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: max(11.75rem, env(safe-area-inset-top, 0px));
+    scroll-padding-top: max(11.5rem, calc(10rem + env(safe-area-inset-top, 0px)));
   }
 }
 
 @media (min-width: 1280px) {
   html {
-    scroll-padding-top: max(12.25rem, env(safe-area-inset-top, 0px));
+    scroll-padding-top: max(12rem, calc(10.5rem + env(safe-area-inset-top, 0px)));
   }
 }
 
@@ -54,6 +53,21 @@ body {
   @apply bg-parchment text-ink font-body antialiased;
   /* `overflow-x: clip` on body can break `position: fixed` for the site header in some engines */
   overflow-x: hidden;
+  max-width: 100%;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Avoid accidental horizontal scroll from long unbroken strings / embeds */
+main {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+img,
+video,
+iframe {
   max-width: 100%;
 }
 

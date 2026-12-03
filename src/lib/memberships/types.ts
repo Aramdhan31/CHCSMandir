@@ -68,7 +68,7 @@ export type MembershipRecord = {
   updatedAt: string;
 };
 
-export const DEFAULT_MEMBERSHIP_GBP = 15;
+export const DEFAULT_MEMBERSHIP_GBP = 20;
 
 export const MEMBER_ENTRY_LABELS: Record<MemberEntryKind, string> = {
   new_member: "New member",

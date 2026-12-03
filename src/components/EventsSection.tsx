@@ -151,11 +151,11 @@ export async function EventsSection() {
     .filter(Boolean);
 
   return (
-    <section id="events" className="border-t border-gold/15 bg-parchment py-16 sm:py-20">
+    <section id="events" className="border-t border-gold/15 bg-parchment py-12 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <header className="mb-10 max-w-3xl">
+        <header className="mb-8 max-w-3xl sm:mb-10">
           <div className="flex flex-wrap items-baseline gap-3 gap-y-2">
-            <h2 className="font-display text-3xl font-semibold text-deep sm:text-4xl">
+            <h2 className="font-display text-2xl font-semibold text-deep sm:text-4xl">
               {events.sectionTitle}
             </h2>
             {!hasAnyEvents ? (

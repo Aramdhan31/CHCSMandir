@@ -23,38 +23,38 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-18%,rgba(184,134,11,0.32),transparent_52%)]"
         aria-hidden
       />
-      <div className="relative mx-auto max-w-6xl px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
-        <div className="mx-auto mb-6 mt-2 max-w-full select-none text-center sm:mb-8 sm:mt-3 lg:mb-10">
+      <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
+        <div className="mx-auto mb-5 mt-1 max-w-full select-none text-center sm:mb-8 sm:mt-3 lg:mb-10">
           <p
-            className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-7xl sm:text-8xl sm:leading-none md:text-[7.25rem] md:leading-[0.95] lg:text-[8.25rem] lg:leading-[0.92] xl:text-[9.25rem]`}
+            className={`${omDisplay.className} mx-auto leading-none tracking-tight text-gold [text-shadow:0_0_48px_rgba(212,160,23,0.4),0_4px_24px_rgba(0,0,0,0.35)] text-[3.75rem] sm:text-7xl sm:leading-none md:text-[7.25rem] md:leading-[0.95] lg:text-[8.25rem] lg:leading-[0.92] xl:text-[9.25rem]`}
             role="img"
             aria-label="Om"
           >
             ॐ
           </p>
           <p
-            className="mt-2 text-center font-display text-[0.72rem] font-medium uppercase tracking-[0.38em] text-gold/80 sm:mt-3 sm:text-sm"
+            className="mt-2 text-center font-display text-[0.65rem] font-medium uppercase tracking-[0.28em] text-gold/80 sm:mt-3 sm:text-sm sm:tracking-[0.38em]"
             aria-label="C.H.C.S"
           >
             C.H.C.S
           </p>
         </div>
         <div className="grid items-start gap-8 sm:gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
-          <div className="max-w-2xl text-left lg:max-w-3xl">
+          <div className="min-w-0 max-w-2xl text-left lg:max-w-3xl">
             <div className="min-w-0 max-w-full text-left">
-              <p className="mb-3 font-display text-sm font-medium uppercase tracking-[0.2em] text-gold">
+              <p className="mb-3 font-display text-xs font-medium uppercase tracking-[0.18em] text-gold sm:text-sm sm:tracking-[0.2em]">
                 {hero.eyebrow}
               </p>
-              <h1 className="w-fit max-w-full font-display text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl md:text-5xl">
+              <h1 className="max-w-full font-display text-[1.65rem] font-bold leading-[1.15] tracking-tight sm:text-4xl sm:leading-[1.12] md:text-5xl">
                 <span className="block">{hero.titleLines[0]}</span>
                 <span className="block">{hero.titleLines[1]}</span>
               </h1>
             </div>
-            <p className="mt-4 max-w-2xl text-lg text-parchment sm:text-xl sm:leading-relaxed">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-parchment sm:text-xl sm:leading-relaxed">
               {site.tagline}
             </p>
-            <blockquote className="mt-10 max-w-2xl border-l-4 border-gold pl-6">
-              <p className="font-display text-xl italic text-parchment sm:text-2xl">
+            <blockquote className="mt-8 max-w-2xl border-l-4 border-gold pl-4 sm:mt-10 sm:pl-6">
+              <p className="font-display text-lg italic text-parchment sm:text-2xl">
                 &ldquo;{hero.quote}&rdquo;
               </p>
               <cite className="mt-3 block text-sm not-italic text-gold/90">
@@ -63,15 +63,15 @@ export function HeroSection() {
             </blockquote>
             <a
               href={hero.primaryCtaHash}
-              className="mt-10 inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron"
+              className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron sm:mt-10 sm:w-auto"
             >
               {hero.primaryCtaLabel}
             </a>
           </div>
 
-          <div className="relative mx-auto hidden w-full max-w-[22rem] sm:block sm:max-w-md lg:mx-0 lg:max-w-none lg:justify-self-end">
+          <div className="relative mx-auto w-full max-w-md min-w-0 lg:mx-0 lg:max-w-none lg:justify-self-end">
             <div
-              className="relative aspect-[4/3] w-full max-w-[22rem] overflow-hidden rounded-2xl border border-gold/30 bg-deep shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10 sm:max-w-md lg:max-w-[30rem] xl:max-w-[32rem]"
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-gold/30 bg-deep shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10 lg:max-w-[30rem] xl:max-w-[32rem]"
             >
               <Image
                 src={hero.homeImageSrc}
@@ -79,7 +79,7 @@ export function HeroSection() {
                 fill
                 priority
                 quality={92}
-                sizes="(max-width: 1023px) 320px, (max-width: 1280px) 384px, 416px"
+                sizes="(max-width: 640px) 100vw, (max-width: 1023px) 28rem, 32rem"
                 className="object-cover object-center"
               />
               <div

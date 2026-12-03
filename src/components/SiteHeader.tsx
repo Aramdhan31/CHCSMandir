@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   queueScrollToElement,
   scrollBehaviorPreference,
@@ -28,7 +28,7 @@ function splitNameForNav(full: string): { line1: string; line2: string } | null 
 }
 
 const linkClass =
-  "inline-block whitespace-nowrap rounded-md px-1.5 py-1 text-[0.8125rem] font-medium leading-none text-parchment transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-deep lg:px-2 lg:text-sm";
+  "inline-block rounded-md px-1.5 py-1 text-[0.8125rem] font-medium leading-none text-parchment transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-deep lg:whitespace-nowrap lg:px-2 lg:text-sm";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -36,16 +36,32 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
 
+  const onHashNav = (
+    e: MouseEvent<HTMLAnchorElement>,
+    href: string,
+    after?: () => void,
+  ) => {
+    if (!href.startsWith("/#") || pathname !== "/") return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = href.slice(2);
+    if (!id) return;
+    e.preventDefault();
+    window.history.pushState(null, "", href);
+    const target = document.getElementById(id);
+    if (target) queueScrollToElement(target, scrollBehaviorPreference());
+    after?.();
+  };
+
   return (
     <header
       id="site-header"
-      className="sticky top-0 z-50 border-b border-gold/25 bg-deep text-parchment shadow-[0_8px_30px_-12px_rgba(0,0,0,0.45)]"
+      className="sticky top-0 z-50 border-b border-gold/25 bg-deep text-parchment shadow-[0_8px_30px_-12px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)]"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex items-center gap-3 py-3 sm:gap-4">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 py-2.5 sm:gap-3 sm:py-3">
           <Link
             href="/#home"
-            className="flex shrink-0 items-center gap-2.5 rounded-md outline-none ring-gold/50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-deep sm:gap-3"
+            className="flex min-w-0 shrink items-center gap-2 rounded-md outline-none ring-gold/50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-deep sm:gap-3"
             onClick={(e) => {
               if (pathname !== "/") return;
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -64,49 +80,44 @@ export function SiteHeader() {
                 height={320}
                 decoding="async"
                 fetchPriority="high"
-                className="navbar-logo block h-11 w-auto max-h-11 object-contain sm:h-12 sm:max-h-12 lg:h-14 lg:max-h-14"
+                className="navbar-logo block h-10 w-auto max-h-10 object-contain sm:h-12 sm:max-h-12 lg:h-14 lg:max-h-14"
               />
             </span>
-            <span className="font-display hidden flex-col leading-tight text-gold sm:flex">
-              {navName ? (
-                <>
-                  <span className="whitespace-nowrap text-xs font-semibold sm:text-sm lg:text-base">
-                    {navName.line1}
-                  </span>
-                  <span className="whitespace-nowrap text-center text-xs font-semibold sm:text-sm lg:text-base">
-                    {navName.line2}
-                  </span>
-                </>
-              ) : (
-                <span className="whitespace-nowrap text-sm font-semibold">{site.nameFull}</span>
-              )}
+            {/* Phones: short mark. sm–lg: two-line name. */}
+            <span className="min-w-0 font-display leading-tight text-gold">
+              <span className="block truncate text-sm font-semibold sm:hidden">
+                {site.nameShort}
+              </span>
+              <span className="hidden flex-col sm:flex">
+                {navName ? (
+                  <>
+                    <span className="text-xs font-semibold sm:text-sm lg:text-base">
+                      {navName.line1}
+                    </span>
+                    <span className="text-center text-xs font-semibold sm:text-sm lg:text-base">
+                      {navName.line2}
+                    </span>
+                  </>
+                ) : (
+                  <span className="truncate text-sm font-semibold">{site.nameFull}</span>
+                )}
+              </span>
             </span>
           </Link>
 
-          {/* Desktop/tablet: links on the same row as the society name */}
+          {/* Desktop only from lg — tablets use the hamburger (9 links wrap poorly at md). */}
           <nav
             id="primary-nav"
-            className="hidden min-w-0 flex-1 md:block"
+            className="hidden min-w-0 flex-1 lg:block"
             aria-label="Primary"
           >
-            <ul className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 lg:gap-x-3">
+            <ul className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 xl:gap-x-3">
               {nav.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     className={linkClass}
-                    onClick={(e) => {
-                      if (item.href.startsWith("/#") && pathname === "/") {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                        const id = item.href.slice(2);
-                        if (id) {
-                          e.preventDefault();
-                          window.history.pushState(null, "", item.href);
-                          const target = document.getElementById(id);
-                          if (target) queueScrollToElement(target, scrollBehaviorPreference());
-                        }
-                      }
-                    }}
+                    onClick={(e) => onHashNav(e, item.href)}
                   >
                     {item.label}
                   </Link>
@@ -117,7 +128,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="ml-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md border border-parchment/35 bg-parchment/10 text-parchment md:hidden"
+            className="ml-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md border border-parchment/35 bg-parchment/10 text-parchment lg:hidden"
             aria-expanded={open}
             aria-controls="primary-nav-mobile"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -141,39 +152,26 @@ export function SiteHeader() {
           </button>
         </div>
 
-        {/* Mobile menu */}
         {open ? (
           <button
             type="button"
             aria-label="Close menu"
-            className="fixed inset-0 z-40 bg-deep/90 md:hidden"
+            className="fixed inset-0 z-40 bg-deep/90 lg:hidden"
             onClick={closeMenu}
           />
         ) : null}
         <nav
           id="primary-nav-mobile"
-          className={`relative z-50 border-t border-gold/20 pb-3 pt-2 md:hidden ${open ? "block" : "hidden"}`}
+          className={`relative z-50 max-h-[min(70dvh,28rem)] overflow-y-auto border-t border-gold/20 pb-3 pt-2 lg:hidden ${open ? "block" : "hidden"}`}
           aria-label="Primary mobile"
         >
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`${linkClass} w-full px-2 py-2.5 text-sm`}
-                  onClick={(e) => {
-                    if (item.href.startsWith("/#") && pathname === "/") {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                      const id = item.href.slice(2);
-                      if (id) {
-                        e.preventDefault();
-                        window.history.pushState(null, "", item.href);
-                        const target = document.getElementById(id);
-                        if (target) queueScrollToElement(target, scrollBehaviorPreference());
-                      }
-                    }
-                    closeMenu();
-                  }}
+                  className={`${linkClass} w-full px-2 py-3 text-base`}
+                  onClick={(e) => onHashNav(e, item.href, closeMenu)}
                 >
                   {item.label}
                 </Link>

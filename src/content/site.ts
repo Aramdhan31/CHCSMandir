@@ -752,12 +752,12 @@ export const visit = {
   email: "om@chcstemple.org",
   membershipHeading: "CHCS membership",
   membershipParagraphs: [
-    "Join us in supporting the Temple with a yearly membership of just £15. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
+    "Join us in supporting the Temple with a yearly membership of just £20. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
     "If you’d like to join, donate, or support the community in other ways, please email om@chcstemple.org or use the contact form in the Visit us section further down this page.",
     "Thank you for your support!",
   ],
   /** Yearly membership fee (GBP) — keep in sync with SumUp / treasurer expectations. */
-  membershipFeeGbp: 15,
+  membershipFeeGbp: 20,
   membershipPaymentLabel: "Pay membership / donate",
   membershipPaymentUrl: "https://pay.sumup.com/b2c/QNA3A6QO",
   membershipPaymentNote: "Secure online payment (SumUp).",

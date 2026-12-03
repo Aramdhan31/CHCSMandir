@@ -25,19 +25,19 @@ export function VisitSection() {
   return (
     <section
       id="visit"
-      className="bg-parchment py-16 sm:py-20"
+      className="bg-parchment py-12 sm:py-20"
       aria-labelledby="visit-heading"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h2
           id="visit-heading"
-          className="font-display text-3xl font-semibold text-deep sm:text-4xl"
+          className="font-display text-2xl font-semibold text-deep sm:text-4xl"
         >
           {visit.sectionTitle}
         </h2>
-        <div className="mt-10 flex flex-col gap-8">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
-          <div className="h-fit self-start rounded-2xl border border-gold/30 bg-white/90 p-7 shadow-md ring-1 ring-gold/15 sm:p-8">
+        <div className="mt-8 flex flex-col gap-6 sm:mt-10 sm:gap-8">
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start sm:gap-8">
+          <div className="h-fit self-start rounded-2xl border border-gold/30 bg-white/90 p-5 shadow-md ring-1 ring-gold/15 sm:p-8">
             <h3 className="font-display text-xl font-semibold text-earth sm:text-2xl">
               {visit.servicesHeading}
             </h3>
@@ -79,7 +79,7 @@ export function VisitSection() {
             <CommunityProgrammesBlock />
           </div>
 
-          <div className="rounded-2xl border border-gold/20 bg-white/70 p-6 shadow-sm">
+          <div className="min-w-0 rounded-2xl border border-gold/20 bg-white/70 p-5 shadow-sm sm:p-6">
             <h3 className="font-display text-lg font-semibold text-earth">
               {visit.directionsHeading}
             </h3>
@@ -219,7 +219,7 @@ export function VisitSection() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-gold/20 bg-white/70 p-6 shadow-sm">
+          <div className="min-w-0 rounded-2xl border border-gold/20 bg-white/70 p-5 shadow-sm sm:p-6">
             <h3 className="font-display text-lg font-semibold text-deep">
               {visit.contactFormHeading}
             </h3>
