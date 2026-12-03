@@ -27,10 +27,10 @@ const nextConfig: NextConfig = {
     : [],
   async headers() {
     return [
-      // Prevent Google Images indexing of your image assets.
-      // Note: does not prevent screenshots or manual downloads.
+      // Discourage Google Images for non-JPG assets. Leave `.jpg` / `.jpeg` alone so
+      // WhatsApp/Facebook can load `/og-share.jpg` (noimageindex makes them fall back to the Om favicon).
       {
-        source: "/:path*\\.(png|jpg|jpeg|webp|avif|gif|svg)",
+        source: "/:path*\\.(png|webp|avif|gif|svg)",
         headers: [
           {
             key: "X-Robots-Tag",

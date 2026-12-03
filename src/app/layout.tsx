@@ -27,6 +27,13 @@ export const viewport: Viewport = {
 
 const siteUrl = getSiteUrl();
 const siteDescription = `${site.nameFull} — Hindu Temple at 16 Ostade Road, London SW2 2BB. ${site.tagline}`;
+/** Stable public URL WhatsApp / Facebook can fetch (not the tab Om icon). */
+const socialShareImage = {
+  url: "/og-share.jpg",
+  width: 1200,
+  height: 630,
+  alt: `${site.nameFull} — temple interior, Brixton`,
+};
 
 export const metadata: Metadata = {
   title: {
@@ -47,18 +54,20 @@ export const metadata: Metadata = {
     siteName: site.nameFull,
     locale: "en_GB",
     type: "website",
+    images: [socialShareImage],
   },
   twitter: {
     card: "summary_large_image",
     title: brand.appName,
     description: site.tagline,
+    images: [socialShareImage.url],
   },
   robots: {
     index: true,
     follow: true,
   },
   // Tab/bookmark: `icon.png` + `apple-icon.png` (red Om via `npm run icons`).
-  // Social link preview: `opengraph-image.jpg` / `twitter-image.jpg` (mandir interior).
+  // Social link preview: `public/og-share.jpg` (mandir interior) — explicit so WhatsApp does not fall back to the Om.
 };
 
 export default function RootLayout({

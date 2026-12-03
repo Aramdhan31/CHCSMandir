@@ -331,10 +331,12 @@ async function main() {
   if (og) {
     const ogOut = path.join(root, "src", "app", "opengraph-image.jpg");
     const twOut = path.join(root, "src", "app", "twitter-image.jpg");
+    const publicOg = path.join(root, "public", "og-share.jpg");
     await writeOpenGraphImage(og.path, ogOut);
     await writeOpenGraphImage(og.path, twOut);
+    await writeOpenGraphImage(og.path, publicOg);
     console.log(
-      `Social preview: opengraph-image.jpg + twitter-image.jpg (${OG_WIDTH}×${OG_HEIGHT}) from ${og.label}`,
+      `Social preview: opengraph-image.jpg + twitter-image.jpg + public/og-share.jpg (${OG_WIDTH}×${OG_HEIGHT}) from ${og.label}`,
     );
   } else {
     console.log("Social preview: skipped (no mandir photo under public/).");
