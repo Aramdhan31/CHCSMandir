@@ -212,7 +212,10 @@ export function VisitSection() {
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-gold/20 bg-white/70 p-5 shadow-sm sm:p-6">
+          <div
+            id="contact"
+            className="min-w-0 scroll-mt-[var(--site-header-height,4.75rem)] rounded-2xl border border-gold/20 bg-white/70 p-5 shadow-sm sm:p-6"
+          >
             <h3 className="font-display text-lg font-semibold text-deep">
               {visit.contactFormHeading}
             </h3>

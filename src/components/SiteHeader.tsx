@@ -12,13 +12,14 @@ import { brand, leadershipPageMeta, site } from "@/content/site";
 const nav = [
   { label: "Home", href: "/#home" },
   { label: "About us", href: "/about" },
-  { label: "EC & Pandits", href: leadershipPageMeta.path },
   { label: "Events", href: "/#events" },
   { label: "Community", href: "/#community" },
   { label: "Membership", href: "/#membership" },
   { label: "Our people", href: "/#people" },
+  { label: "EC & Pandits", href: leadershipPageMeta.path },
   { label: "Facebook", href: "/#connect" },
   { label: "Visit", href: "/#visit" },
+  { label: "Contact us", href: "/#contact" },
 ] as const;
 
 function splitNameForNav(full: string): { line1: string; line2: string } | null {

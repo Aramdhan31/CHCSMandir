@@ -18,9 +18,9 @@ export default function HomePage() {
       <SiteHeader />
       <main id="main">
         <HeroSection />
+        <AboutSection />
         <EventsSection />
         <CommunityProgrammesSection />
-        <AboutSection />
         <MembershipSection />
         <PeopleSection />
         <LeadershipHomeTeaser />

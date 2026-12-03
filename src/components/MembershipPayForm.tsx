@@ -58,11 +58,11 @@ export function MembershipPayForm() {
     return () => window.clearInterval(id);
   }, []);
 
-  /** Membership → dated SumUp link; donation / combo → open-amount (or same fallback). */
+  /** Donation-only → open SumUp link; membership / membership+donation → £15/£20 by year. */
   const paymentUrl =
-    paymentChoice === "membership"
-      ? getMembershipPaymentUrl()
-      : getDonationPaymentUrl();
+    paymentChoice === "donation"
+      ? getDonationPaymentUrl()
+      : getMembershipPaymentUrl();
 
   const payload = useMemo(() => {
     const base = {
@@ -331,7 +331,7 @@ export function MembershipPayForm() {
                   {comboTotal !== null && extraParsed !== null ? (
                     <div className="space-y-1.5">
                       <p className="text-xs tabular-nums text-earth">
-                        <span className="font-semibold text-deep">Total</span>{" "}
+                        <span className="font-semibold text-deep">Total intended</span>{" "}
                         <span className="text-gold-dim">£{comboTotal.toFixed(2)}</span>
                         <span className="text-earth/70">
                           {" "}
@@ -339,9 +339,11 @@ export function MembershipPayForm() {
                         </span>
                       </p>
                       <p className="rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 text-xs leading-snug text-deep">
-                        SumUp will ask you to type an amount — enter{" "}
-                        <strong className="tabular-nums">£{comboTotal.toFixed(2)}</strong> exactly
-                        (membership + donation in one payment).
+                        SumUp will take the{" "}
+                        <strong className="tabular-nums">£{fee.toFixed(2)}</strong> membership
+                        (locked). Your extra{" "}
+                        <strong className="tabular-nums">£{extraParsed.toFixed(2)}</strong> donation
+                        is saved for the Temple — add it as a tip on SumUp if shown.
                       </p>
                     </div>
                   ) : (
@@ -413,9 +415,9 @@ export function MembershipPayForm() {
                   : "Continue to secure payment"}
             </button>
             <p className="text-center text-[0.65rem] leading-snug text-earth/75">
-              {paymentChoice === "membership"
-                ? "Next: SumUp with the membership amount locked."
-                : "Next: SumUp — enter the amount shown above. Guest checkout is fine."}
+              {paymentChoice === "donation"
+                ? "Next: SumUp — enter the donation amount shown above. Guest checkout is fine."
+                : "Next: SumUp with the membership amount locked."}
             </p>
           </div>
 

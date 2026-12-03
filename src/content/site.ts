@@ -770,11 +770,11 @@ export const visit = {
   membershipPaymentUrlUntil2027: "https://pay.sumup.com/r/s/QEJNK88O",
   membershipPaymentUrlFrom2027: "https://pay.sumup.com/r/s/QIPMOMSK",
   /**
-   * SumUp reusable **open-amount** link for donation-only and membership+donation totals
+   * SumUp reusable **open-amount** link for **donation-only**
    * (payer types the amount — we show the exact figure on our form first).
-   * If empty, falls back to `getMembershipPaymentUrl()`.
+   * Membership and membership+donation use `getMembershipPaymentUrl()` (£15 / £20 by year).
    */
-  donationPaymentUrl: "",
+  donationPaymentUrl: "https://pay.sumup.com/r/s/QYLX68M8",
   membershipPaymentNote: "Secure online payment (SumUp).",
   contactFormHeading: "For any enquiries please contact us",
   formLabels: {
@@ -809,7 +809,7 @@ export function getMembershipPaymentUrl(now = new Date()): string {
     : visit.membershipPaymentUrlUntil2027;
 }
 
-/** Donation / combo SumUp link — open-amount override, else current membership link. */
+/** Donation-only SumUp open-amount link (falls back to membership link if unset). */
 export function getDonationPaymentUrl(now = new Date()): string {
   const open = visit.donationPaymentUrl.trim();
   return open || getMembershipPaymentUrl(now);

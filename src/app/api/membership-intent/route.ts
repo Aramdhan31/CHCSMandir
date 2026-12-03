@@ -58,8 +58,9 @@ export async function POST(req: Request) {
   const membershipFee = getMembershipFeeGbp();
   const membershipLink = clean(getMembershipPaymentUrl(), 500);
   const donationLink = clean(getDonationPaymentUrl(), 500) || membershipLink;
+  // Donation-only → open SumUp link; membership / membership+donation → fixed £15/£20 by year.
   const sumupUrl =
-    (kind === "membership" ? membershipLink : donationLink) || null;
+    (kind === "donation" ? donationLink : membershipLink) || null;
 
   if (!fullName || !phone) {
     return NextResponse.json(
