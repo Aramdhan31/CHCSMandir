@@ -105,10 +105,12 @@ function downloadText(filename: string, text: string) {
 }
 
 const inputClass =
-  "mt-2 block w-full min-h-12 rounded-xl border-2 border-earth/25 bg-white px-3 py-2.5 text-base text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2 sm:min-h-[3rem] sm:px-4 sm:py-3 sm:text-lg";
-const labelClass = "block text-base font-semibold leading-snug text-deep sm:text-lg";
+  "mt-1.5 block w-full min-h-11 rounded-lg border border-earth/25 bg-white px-3 py-2 text-base text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2";
+const labelClass = "block text-sm font-semibold leading-snug text-deep";
 const actionBtnClass =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-base font-semibold transition sm:w-auto sm:min-h-[3.25rem] sm:px-6 sm:text-lg";
+  "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-semibold transition sm:w-auto";
+const panelClass =
+  "border-y border-earth/15 py-4 sm:rounded-2xl sm:border-2 sm:border-gold/30 sm:bg-white/95 sm:p-6 sm:shadow-sm";
 
 function latestPaymentTooltip(payments: MembershipPayment[], memberId: string): string {
   const mine = payments.filter((p) => p.memberId === memberId).sort((a, b) => b.paidOn.localeCompare(a.paidOn));
@@ -489,14 +491,14 @@ export function MembershipRecordsPanel({
   };
 
   return (
-    <div className="w-full space-y-6 text-base leading-relaxed text-earth sm:space-y-8 sm:text-lg">
+    <div className="w-full space-y-4 text-sm leading-relaxed text-earth sm:space-y-6 sm:text-base">
       {!persistToSupabase ? (
         <div
-          className="rounded-2xl border-2 border-amber-800/40 bg-amber-100/90 px-4 py-3 text-sm text-amber-950 sm:px-6 sm:py-4 sm:text-lg"
+          className="border-y border-amber-800/30 bg-amber-100/90 px-3 py-3 text-sm text-amber-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-4"
           role="status"
         >
-          <p className="font-display text-base font-bold text-deep sm:text-xl">Not saving to Supabase yet</p>
-          <p className="mt-2 leading-relaxed">
+          <p className="font-display text-sm font-bold text-deep">Not saving to Supabase yet</p>
+          <p className="mt-1.5 leading-relaxed">
             Members and payments stay in <strong className="text-deep">this browser only</strong> until the server is
             configured to save to Supabase.
           </p>
@@ -505,7 +507,7 @@ export function MembershipRecordsPanel({
 
       {savedNotice ? (
         <p
-          className="rounded-2xl border-2 border-green-800/25 bg-green-50 px-4 py-3 text-base font-medium text-green-950 sm:px-5 sm:py-4 sm:text-lg"
+          className="border-y border-green-800/25 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-3"
           role="status"
         >
           Saved.
@@ -513,19 +515,19 @@ export function MembershipRecordsPanel({
       ) : null}
 
       {remoteError ? (
-        <p className="rounded-2xl border-2 border-red-900/25 bg-red-50 px-4 py-3 font-medium text-red-950 sm:px-5 sm:py-4" role="alert">
+        <p className="border-y border-red-900/25 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-3" role="alert">
           {remoteError}
         </p>
       ) : null}
 
       {!canEdit ? (
-        <div className="rounded-2xl border-2 border-sky-800/25 bg-sky-50 px-4 py-3 text-base text-sky-950 sm:px-6 sm:py-4 sm:text-lg">
+        <div className="border-y border-sky-800/25 bg-sky-50 px-3 py-3 text-sm text-sky-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-4">
           <p className="font-semibold text-deep">View-only</p>
-          <p className="mt-2">Search and open a member to read their details and payment history.</p>
+          <p className="mt-1.5">Search and open a member to read their details and payment history.</p>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-3">
         {canEdit ? (
           <button
             type="button"
@@ -533,7 +535,7 @@ export function MembershipRecordsPanel({
               setAddMemberOpen(true);
               setFormError(null);
             }}
-            className={`${actionBtnClass} bg-gold font-bold text-deep hover:bg-saffron`}
+            className={`${actionBtnClass} col-span-2 bg-gold font-bold text-deep hover:bg-saffron sm:col-span-1`}
           >
             Add member
           </button>
@@ -542,9 +544,9 @@ export function MembershipRecordsPanel({
           type="button"
           disabled={busy}
           onClick={() => void onExport()}
-          className={`${actionBtnClass} border-2 border-earth/30 bg-white text-deep hover:border-gold disabled:opacity-50`}
+          className={`${actionBtnClass} border border-earth/30 bg-white text-deep hover:border-gold disabled:opacity-50`}
         >
-          Download spreadsheet
+          Download CSV
         </button>
         {canEdit ? (
           <>
@@ -559,15 +561,15 @@ export function MembershipRecordsPanel({
             </span>
             <label
               htmlFor="membership-csv-import"
-              className={`${actionBtnClass} cursor-pointer border-2 border-earth/30 bg-white text-deep hover:border-gold`}
+              className={`${actionBtnClass} cursor-pointer border border-earth/30 bg-white text-deep hover:border-gold`}
             >
-              Import spreadsheet
+              Import CSV
             </label>
           </>
         ) : null}
         <Link
           href="/admin/logout"
-          className={`${actionBtnClass} border-2 border-earth/30 text-deep hover:border-gold`}
+          className={`${actionBtnClass} col-span-2 border border-earth/30 text-deep hover:border-gold sm:col-span-1`}
         >
           Sign out
         </Link>
@@ -580,8 +582,8 @@ export function MembershipRecordsPanel({
       ) : null}
 
       {addMemberOpen ? (
-        <div className="rounded-2xl border-2 border-gold/30 bg-white/95 p-4 shadow-sm sm:p-6">
-          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">New member — contact only</h2>
+        <div className={panelClass}>
+          <h2 className="font-display text-lg font-bold text-deep sm:text-xl">New member — contact only</h2>
           <p className="mt-2 text-base text-earth">
             Save their details first. Then open them in the list below to add yearly payments.
           </p>
@@ -688,13 +690,10 @@ export function MembershipRecordsPanel({
         </div>
       ) : null}
 
-      <section className="rounded-2xl border-2 border-gold/30 bg-white/95 p-4 shadow-sm sm:p-6">
-        <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Members</h2>
-        <p className="mt-2 text-sm text-earth sm:text-lg">
-          Sorted A–Z by <strong className="text-deep">surname</strong>. The list only shows name + latest payment —
-          <strong className="text-deep"> phone, postal address, and email</strong> appear after you{" "}
-          <strong className="text-deep">open</strong> someone. You can still search by phone or postcode; those
-          matches won’t show those fields until you tap the row.
+      <section className={panelClass}>
+        <h2 className="font-display text-lg font-bold text-deep sm:text-xl">Members</h2>
+        <p className="mt-1.5 text-sm text-earth">
+          Sorted A–Z by surname. Tap a row for contact and payment history.
         </p>
 
         <div className="mt-5" role="search">
@@ -749,7 +748,7 @@ export function MembershipRecordsPanel({
       {selected ? (
         <section
           ref={memberDetailRef}
-          className="space-y-5 rounded-2xl border-2 border-gold/25 bg-white/95 p-4 shadow-sm sm:space-y-6 sm:p-6"
+          className={`space-y-4 sm:space-y-5 ${panelClass}`}
           aria-label="Selected member"
         >
           {canEdit ? null : (

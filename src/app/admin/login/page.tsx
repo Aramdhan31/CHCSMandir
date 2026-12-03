@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { AdminChrome } from "@/components/admin/AdminChrome";
 import { UnifiedAdminLoginForm } from "@/components/admin/UnifiedAdminLoginForm";
 import { site } from "@/content/site";
 
@@ -73,41 +73,20 @@ export default async function AdminLoginPage({ searchParams }: Props) {
   const isDev = process.env.NODE_ENV === "development";
 
   return (
-    <div className="min-h-screen bg-parchment bg-grain text-ink">
-      <header className="border-b border-gold/25 bg-deep/95 text-parchment">
-        <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
-          <div className="min-w-0">
-            <p className="font-display text-xs font-semibold uppercase tracking-wide text-gold sm:text-sm">
-              {site.nameShort} — committee
-            </p>
-            <h1 className="font-display text-xl font-bold leading-tight sm:text-3xl">
-              {signInHeading(nextPath)}
-            </h1>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-gold/50 px-4 py-2.5 text-sm font-semibold text-gold transition hover:border-gold hover:text-parchment sm:w-auto sm:min-h-0 sm:text-base"
-          >
-            ← Site
-          </Link>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-10">
-        <div className="rounded-2xl border-2 border-gold/25 bg-white/90 p-4 shadow-sm sm:p-10">
-          <p className="text-base leading-relaxed text-earth sm:text-xl">{signInIntro(nextPath)}</p>
-          {isDev ? (
-            <p className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-base text-amber-950 sm:text-lg">
-              <strong className="font-semibold">Local development:</strong> how PINs are configured
-              and which test values apply when env vars are unset is documented in{" "}
-              <code className="text-sm">.env.example</code> — not shown here on purpose.
-            </p>
-          ) : null}
-          <div className="mt-10">
-            <UnifiedAdminLoginForm nextPath={nextPath} />
-          </div>
-        </div>
+    <AdminChrome
+      title={signInHeading(nextPath)}
+      nav={[{ href: "/", label: "Site" }]}
+    >
+      <div className="space-y-5 sm:rounded-2xl sm:border-2 sm:border-gold/25 sm:bg-white/90 sm:p-8 sm:shadow-sm">
+        <p className="text-sm leading-relaxed text-earth sm:text-base">{signInIntro(nextPath)}</p>
+        {isDev ? (
+          <p className="rounded-xl border border-amber-200/80 bg-amber-50/90 px-3 py-2.5 text-sm text-amber-950">
+            <strong className="font-semibold">Local development:</strong> PIN setup is in{" "}
+            <code className="text-xs">.env.example</code>.
+          </p>
+        ) : null}
+        <UnifiedAdminLoginForm nextPath={nextPath} />
       </div>
-    </div>
+    </AdminChrome>
   );
 }

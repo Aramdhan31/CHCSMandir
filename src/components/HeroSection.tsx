@@ -57,7 +57,7 @@ export function HeroSection() {
                 <span className="block">{hero.titleLines[1]}</span>
               </h1>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-snug text-parchment line-clamp-3 sm:mt-4 sm:line-clamp-none sm:text-lg sm:leading-relaxed lg:text-xl">
+            <p className="mt-3 max-w-2xl text-sm leading-snug text-parchment sm:mt-4 sm:text-lg sm:leading-relaxed lg:text-xl">
               {site.tagline}
             </p>
             <blockquote className="mt-4 hidden max-w-2xl border-l-4 border-gold pl-4 sm:mt-6 sm:block sm:pl-5 lg:mt-8 lg:pl-6">

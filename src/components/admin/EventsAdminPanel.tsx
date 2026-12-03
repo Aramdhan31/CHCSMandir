@@ -416,10 +416,10 @@ export function EventsAdminPanel({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       {error ? (
         <div
-          className="rounded-2xl border-2 border-red-900/25 bg-red-50 px-5 py-4 text-base font-medium text-red-950"
+          className="border-y border-red-900/25 bg-red-50 px-3 py-3 text-sm font-medium text-red-950 sm:rounded-2xl sm:border-2 sm:px-5 sm:py-4"
           role="alert"
         >
           {error}
@@ -427,13 +427,10 @@ export function EventsAdminPanel({
       ) : null}
 
       {authed && useSupabase ? (
-        <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-4 shadow-sm sm:p-10">
-          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Recurring home-page cards</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-earth/90">
-            These two cards look like the other event posters. Dates usually follow the repeating pattern in
-            code (automatic). From here you can hide a card, skip the <em>current</em> next date when that
-            instance is cancelled, or set a one-off date — then switch back to automatic when the normal
-            pattern applies again.
+        <div className="border-y border-earth/15 py-4 sm:rounded-2xl sm:border-2 sm:border-gold/20 sm:bg-white/90 sm:p-8 sm:shadow-sm">
+          <h2 className="font-display text-lg font-bold text-deep sm:text-2xl">Recurring home-page cards</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-earth/90">
+            Hide a card, skip the next date, or set a one-off date — then return to automatic when ready.
           </p>
           {recurringLoadError ? (
             <div
@@ -444,17 +441,17 @@ export function EventsAdminPanel({
             </div>
           ) : null}
 
-          <div className="mt-8 space-y-10">
+          <div className="mt-5 space-y-5 sm:mt-8 sm:space-y-8">
             {recurringRows.map((r) => {
               const help = RECURRING_HELP[r.kind];
               const saving = recurringBusyKind === r.kind;
               return (
                 <div
                   key={r.kind}
-                  className="rounded-xl border border-earth/15 bg-parchment-muted/35 p-4 sm:p-6"
+                  className="border-t border-earth/15 pt-4 sm:rounded-xl sm:border sm:bg-parchment-muted/35 sm:p-6 sm:pt-6"
                 >
-                  <h3 className="font-display text-lg font-semibold text-deep">{help.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-earth/90">{help.description}</p>
+                  <h3 className="font-display text-base font-semibold text-deep sm:text-lg">{help.title}</h3>
+                  <p className="mt-1.5 hidden text-sm leading-relaxed text-earth/90 sm:block">{help.description}</p>
 
                   <div className="mt-5 space-y-4">
                     <label className="flex cursor-pointer items-start gap-3">
@@ -606,18 +603,12 @@ export function EventsAdminPanel({
         </div>
       ) : null}
 
-      <div className="rounded-2xl border-2 border-gold/20 bg-white/90 p-4 shadow-sm sm:p-10">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Add an event</h2>
-          <a
-            href="/admin/logout"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-earth/25 px-4 py-2 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep sm:w-auto"
-          >
-            Log out
-          </a>
+      <div className="border-y border-earth/15 py-4 sm:rounded-2xl sm:border-2 sm:border-gold/20 sm:bg-white/90 sm:p-8 sm:shadow-sm">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-bold text-deep sm:text-2xl">Add an event</h2>
         </div>
 
-        <div className="mt-8 grid gap-5">
+        <div className="mt-5 grid gap-4 sm:mt-8 sm:gap-5">
           <label className="block">
             <span className="mb-2 block text-sm font-semibold text-deep">Title</span>
             <input
@@ -756,7 +747,7 @@ export function EventsAdminPanel({
               type="button"
               onClick={() => void onSubmit()}
               disabled={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-base font-bold text-deep transition hover:bg-saffron disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-gold px-5 py-2.5 text-sm font-bold text-deep transition hover:bg-saffron disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:text-base"
             >
               {busy ? "Saving…" : editingId ? "Save changes" : "Add event"}
             </button>
@@ -764,7 +755,7 @@ export function EventsAdminPanel({
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 border-earth/25 px-6 py-3 text-base font-semibold text-earth transition hover:border-gold/60 hover:text-deep sm:w-auto"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-earth/25 px-5 py-2.5 text-sm font-semibold text-earth transition hover:border-gold/60 hover:text-deep sm:w-auto sm:text-base"
               >
                 Cancel
               </button>
@@ -808,16 +799,16 @@ export function EventsAdminPanel({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gold/20 bg-white/70 p-4 shadow-sm sm:p-8">
+      <div className="border-y border-earth/15 py-4 sm:rounded-2xl sm:border sm:border-gold/20 sm:bg-white/70 sm:p-6 sm:shadow-sm">
         <h3 className="font-display text-lg font-semibold text-deep sm:text-xl">Events</h3>
         {sorted.length === 0 ? (
           <p className="mt-3 text-earth">No events yet.</p>
         ) : (
-          <ul className="mt-5 space-y-3 sm:mt-6 sm:space-y-4">
+          <ul className="mt-4 divide-y divide-earth/15 sm:mt-6 sm:space-y-4 sm:divide-y-0">
             {sorted.map((ev) => (
               <li
                 key={ev.id}
-                className="rounded-2xl border border-earth/15 bg-white/90 p-4 shadow-sm sm:p-5"
+                className="py-4 sm:rounded-2xl sm:border sm:border-earth/15 sm:bg-white/90 sm:p-5 sm:shadow-sm"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                   <div className="min-w-0">

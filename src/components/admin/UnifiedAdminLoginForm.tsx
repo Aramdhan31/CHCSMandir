@@ -17,12 +17,12 @@ export function UnifiedAdminLoginForm({ nextPath }: { nextPath: string }) {
   const [state, formAction, pending] = useActionState(loginUnifiedAdmin, null);
 
   return (
-    <form action={formAction} className="mx-auto max-w-md space-y-6">
+    <form action={formAction} className="mx-auto max-w-md space-y-4 sm:space-y-6">
       <input type="hidden" name="next" value={nextPath} />
 
       <label className="block">
-        <span className="mb-2 block text-xl font-bold text-deep sm:text-2xl">PIN</span>
-        <span className="mb-2 block text-base leading-relaxed text-earth sm:text-lg">
+        <span className="mb-1.5 block text-lg font-bold text-deep sm:text-xl">PIN</span>
+        <span className="mb-2 block text-sm leading-relaxed text-earth sm:text-base">
           {pinHelperLine(nextPath)}
         </span>
         <input
@@ -33,27 +33,26 @@ export function UnifiedAdminLoginForm({ nextPath }: { nextPath: string }) {
           enterKeyHint="go"
           required
           disabled={pending}
-          className="w-full min-h-[3.5rem] rounded-xl border-2 border-earth/25 bg-white px-4 py-3 text-2xl text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2 disabled:opacity-60 sm:min-h-[3.75rem] sm:text-3xl"
+          className="w-full min-h-12 rounded-lg border border-earth/25 bg-white px-3 py-2.5 text-xl tracking-widest text-ink outline-none ring-gold/50 focus:border-gold focus:ring-2 disabled:opacity-60 sm:min-h-14 sm:text-2xl"
         />
       </label>
 
-      <label className="flex cursor-pointer items-start gap-4 rounded-xl border-2 border-earth/15 bg-parchment-muted/40 px-4 py-4 sm:px-5">
+      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-earth/15 bg-parchment-muted/40 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4">
         <input
           type="checkbox"
           name="remember"
           value="on"
-          className="mt-1 size-6 shrink-0 rounded border-earth/40 text-gold focus:ring-gold"
+          className="mt-0.5 size-5 shrink-0 rounded border-earth/40 text-gold focus:ring-gold sm:size-6"
         />
-        <span className="text-base leading-snug text-earth sm:text-lg">
+        <span className="text-sm leading-snug text-earth sm:text-base">
           <span className="font-semibold text-deep">Remember this device</span> — stay signed in longer
-          on this phone or laptop (this won’t carry between different site addresses like
-          <span className="whitespace-nowrap"> localhost</span> and your LAN IP).
+          on this phone or laptop.
         </span>
       </label>
 
       {state?.error ? (
         <p
-          className="rounded-xl border-2 border-red-800/25 bg-red-50 px-4 py-3 text-base text-red-950 sm:text-lg"
+          className="rounded-lg border border-red-800/25 bg-red-50 px-3 py-2.5 text-sm text-red-950 sm:text-base"
           role="alert"
         >
           {state.error}
@@ -63,7 +62,7 @@ export function UnifiedAdminLoginForm({ nextPath }: { nextPath: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-[3.75rem] w-full items-center justify-center rounded-full bg-gold px-8 text-xl font-bold text-deep transition hover:bg-saffron disabled:opacity-60 sm:text-2xl"
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-6 text-base font-bold text-deep transition hover:bg-saffron disabled:opacity-60 sm:min-h-14 sm:text-lg"
       >
         {pending ? "Please wait…" : "Continue"}
       </button>

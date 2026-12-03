@@ -112,19 +112,19 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
   );
 
   return (
-    <div className="space-y-6 text-earth sm:space-y-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
-        <div className="min-w-0 max-w-2xl">
-          <h2 className="font-display text-2xl font-bold text-deep sm:text-3xl">Online memberships</h2>
-          <p className="mt-2 text-sm leading-relaxed text-earth">
-            Details people enter <strong className="text-deep">before</strong> they are sent to SumUp.
+    <div className="space-y-4 text-earth sm:space-y-6">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-bold text-deep sm:text-2xl">Online memberships</h2>
+          <p className="mt-1 text-sm leading-relaxed text-earth">
+            Details entered <strong className="text-deep">before</strong> SumUp.
           </p>
         </div>
         <button
           type="button"
           disabled={busy}
           onClick={() => void refresh()}
-          className="inline-flex min-h-11 w-full items-center justify-center border-b-2 border-earth/30 px-1 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50 sm:w-auto"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-earth/25 px-3 text-sm font-semibold text-deep transition hover:border-gold disabled:opacity-50"
         >
           Refresh
         </button>
