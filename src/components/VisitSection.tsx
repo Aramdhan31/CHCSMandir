@@ -1,6 +1,5 @@
-import { connect, getGoogleMapsEmbedSrc, visit } from "@/content/site";
+import { connect, getGoogleMapsEmbedSrc, getLambethParkingMapUrl, visit } from "@/content/site";
 import { CommunityProgrammesBlock } from "@/components/CommunityProgrammesBlock";
-import { LambethParkingEmbed } from "@/components/LambethParkingEmbed";
 import { TempleMapEmbed } from "@/components/TempleMapEmbed";
 import { ContactForm } from "./ContactForm";
 
@@ -166,31 +165,25 @@ export function VisitSection() {
                 {d.drivingLabel}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-earth">{d.driving}</p>
-              <p className="mt-3 text-sm text-earth">
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 <a
-                  href="#visit-parking-map"
+                  href={getLambethParkingMapUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
                 >
-                  {("parkingRestrictionsLabel" in d && d.parkingRestrictionsLabel) ||
-                    "Parking restrictions map"}
+                  {d.parkingRestrictionsLabel}
                 </a>
-                {"parkingRestrictionsHint" in d && d.parkingRestrictionsHint ? (
-                  <span className="mt-1 block text-xs text-earth/90">{d.parkingRestrictionsHint}</span>
-                ) : null}
-              </p>
-              <p className="mt-3">
                 <a
                   href={connect.map.openInMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                  className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
                 >
                   {connect.map.openInMapsLabel}
                 </a>
               </p>
             </div>
-
-            <LambethParkingEmbed />
           </div>
           </div>
 

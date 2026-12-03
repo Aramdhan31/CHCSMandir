@@ -735,20 +735,14 @@ export const visit = {
     liveBusesHref: "https://tfl.gov.uk/modes/buses/",
     drivingLabel: "Driving & parking",
     driving:
-      "Parking on Ostade Road is restricted on weekdays between 12–2pm; weekends are often free. Restrictions change — use the Lambeth map below before you travel and allow extra time.",
+      "Parking on Ostade Road is restricted on weekdays between 12–2pm; weekends are often free. Restrictions change — check the Lambeth parking map before you travel and allow extra time.",
     parkingMap: {
-      heading: "Parking restrictions near the Temple",
-      intro:
-        "Official Lambeth Streets map (AppyWay). Search Ostade Road or 16 Ostade Road SW2 2BB in the map to see restrictions on the temple road and nearby streets.",
       templeLat: 51.461389,
       templeLng: -0.118028,
       zoom: 18,
       baseUrl: "https://streets.appyway.com/lambeth",
-      overlayCta: "Click or tap to use the parking map",
-      openFullMapLabel: "Open parking map in a new tab",
     },
     parkingRestrictionsLabel: "Lambeth parking restrictions map",
-    parkingRestrictionsHint: "Council map — search Ostade Road after the map loads.",
   },
   phoneLabel: "Phone number",
   phoneDisplay: "+44 (0)20 8674 0755",
