@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Newsreader } from "next/font/google";
 import "./globals.css";
+import { AccessibilityControls } from "@/components/AccessibilityControls";
 import { HashScrollHandler } from "@/components/HashScrollHandler";
 import { ImagePrivacyGuard } from "@/components/ImagePrivacyGuard";
 import { brand, site } from "@/content/site";
@@ -86,9 +87,16 @@ export default function RootLayout({
         <meta name="format-detection" content="telephone=no" />
       </head>
       <body suppressHydrationWarning>
+        <a
+          href="#main"
+          className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:inline-flex focus:h-auto focus:w-auto focus:overflow-visible focus:rounded-lg focus:bg-parchment focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-deep focus:shadow-lg focus:[clip:auto]"
+        >
+          Skip to main content
+        </a>
         <HashScrollHandler />
         <ImagePrivacyGuard />
         {children}
+        <AccessibilityControls />
       </body>
     </html>
   );

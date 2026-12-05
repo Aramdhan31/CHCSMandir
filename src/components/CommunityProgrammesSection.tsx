@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EventImageLightbox } from "@/components/EventImageLightbox";
 import { communityProgrammes, visit } from "@/content/site";
 
 /** Turn donation wording into a link to the membership & donations section. */
@@ -63,15 +63,16 @@ export function CommunityProgrammesSection() {
 
         {featured && "imageSrc" in featured && featured.imageSrc ? (
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
-            <figure className="mx-auto w-full max-w-sm rounded-2xl border border-gold/20 bg-white p-1.5 shadow-md ring-1 ring-gold/10 lg:mx-0">
-              <Image
-                src={featured.imageSrc}
-                alt={"imageAlt" in featured && featured.imageAlt ? featured.imageAlt : featured.title}
-                width={664}
-                height={944}
-                className="h-auto w-full rounded-xl"
-                sizes="(max-width: 1024px) 24rem, 22rem"
-              />
+            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-gold/20 bg-white p-1.5 shadow-md ring-1 ring-gold/10 lg:mx-0">
+              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-parchment-muted/40">
+                <EventImageLightbox
+                  src={featured.imageSrc}
+                  alt={"imageAlt" in featured && featured.imageAlt ? featured.imageAlt : featured.title}
+                  sizes="(max-width: 1024px) 24rem, 22rem"
+                  className="object-contain object-center"
+                  ariaLabelOpen={`Enlarge ${featured.title} poster`}
+                />
+              </div>
             </figure>
             <div className="min-w-0">
               <h3 className="font-display text-2xl font-semibold text-deep sm:text-3xl">

@@ -108,3 +108,36 @@ img[data-allow-image-context] {
   background-color: rgb(184 134 11 / 0.35);
   color: var(--ink);
 }
+
+/* Accessibility panel preferences (toggled on <html>) */
+html.a11y-large-text {
+  font-size: 118%;
+}
+
+html.a11y-high-contrast {
+  --ink: #000000;
+  --parchment: #ffffff;
+  --parchment-muted: #f0f0f0;
+  --gold: #7a5a00;
+  --gold-dim: #5c4400;
+  --deep: #1a0f0a;
+  --earth: #1f140f;
+}
+
+html.a11y-high-contrast body {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+html.a11y-underline-links a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

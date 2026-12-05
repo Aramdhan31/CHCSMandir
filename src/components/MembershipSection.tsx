@@ -1,6 +1,7 @@
-import Image from "next/image";
-import { getMembershipParagraphs, visit } from "@/content/site";
+import Link from "next/link";
+import { EventImageLightbox } from "@/components/EventImageLightbox";
 import { MembershipPayForm } from "@/components/MembershipPayForm";
+import { charityLegal, getMembershipParagraphs, visit } from "@/content/site";
 
 function renderParagraphWithEmail(p: string) {
   const email = visit.email;
@@ -34,6 +35,18 @@ export function MembershipSection() {
               <h2 className="font-display text-2xl font-semibold text-deep sm:text-3xl">
                 {visit.membershipHeading}
               </h2>
+              <p className="mt-2 text-sm text-earth/90">
+                Payments support{" "}
+                <strong className="font-semibold text-deep">{charityLegal.registeredName}</strong>, a
+                registered charity in England and Wales (charity number{" "}
+                <Link
+                  href={charityLegal.legalPath}
+                  className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                >
+                  {charityLegal.charityNumber}
+                </Link>
+                ).
+              </p>
               <div className="mt-4 max-w-prose space-y-3 text-sm leading-relaxed text-earth sm:text-base">
                 {getMembershipParagraphs().map((p, i) => (
                   <p key={i} className="break-words">
@@ -45,12 +58,12 @@ export function MembershipSection() {
 
             <div className="hidden shrink-0 justify-self-end lg:block lg:w-full">
               <div className="relative mx-auto aspect-square w-full max-w-[17.5rem]">
-                <Image
-                  src="/laxmi-maa.jpg"
+                <EventImageLightbox
+                  src="/laxmi-maa.png"
                   alt="Laxmi Maa, goddess of wealth"
-                  fill
                   sizes="(max-width: 1024px) 0px, 280px"
                   className="object-contain object-center"
+                  ariaLabelOpen="Enlarge Laxmi Maa image"
                 />
               </div>
             </div>

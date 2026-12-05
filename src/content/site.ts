@@ -849,6 +849,49 @@ export const footer = {
   facebookUrl: "https://www.facebook.com/CHCSLondon/",
 } as const;
 
+/**
+ * Charity / legal disclosures for the footer and legal pages.
+ * Source: Charity Commission register + temple door plaque.
+ * Organisation type is an unincorporated registered charity (not a limited company).
+ */
+export const charityLegal = {
+  registeredName: "The Caribbean Hindu Cultural Society",
+  workingName: "Caribbean Hindu Cultural Society",
+  alsoKnownAs: ["C H S", "The Caribbean Hindu Society"] as const,
+  charityNumber: "249559",
+  registerUrl:
+    "https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/249559",
+  registered: "21 September 1967",
+  regulator: "Charity Commission for England and Wales",
+  organisationType: "Registered charity (England and Wales)",
+  registeredOfficeLines: [
+    "Caribbean Hindu Cultural Society",
+    "16 Ostade Road",
+    "Brixton Hill",
+    "London SW2 2BB",
+  ] as const,
+  /** Primary Temple contact used on this website / SumUp profile. */
+  phoneDisplay: "+44 (0)20 8674 0755",
+  phoneHref: "tel:+442086740755",
+  /**
+   * Number currently shown on the Charity Commission contact page (may be older).
+   * Trustees should update the register if this number is no longer in use.
+   */
+  commissionPhoneDisplay: "+44 (0)20 8645 9684",
+  commissionPhoneHref: "tel:+442086459684",
+  email: "om@chcstemple.org",
+  /** Domains / sites we operate for the Temple (historic plaque + current). */
+  websites: ["chcstemple.org", "chcstemple.org.uk"] as const,
+  plaqueImageSrc: "/charity-plaque.jpg",
+  plaqueImageAlt:
+    "Gold plaque at the Temple entrance — Caribbean Hindu Cultural Society, 16 Ostade Road, Brixton Hill, London SW2 2BB, www.chcstemple.org.uk, Registered Charity No 249559",
+  footerStatusLine:
+    "A registered charity in England and Wales · Charity number 249559",
+  privacyPath: "/privacy",
+  accessibilityPath: "/accessibility",
+  legalPath: "/legal",
+} as const;
+
 /** Facebook strip on the home page (map lives under Visit us). */
 export const connect = {
   sectionTitle: "Facebook",
