@@ -46,12 +46,13 @@ function getTransport(): nodemailer.Transporter<SMTPTransport.SentMessageInfo> |
   });
 }
 
-async function sendMail(args: {
+export async function sendSiteMail(args: {
   to: string;
   subject: string;
   text: string;
   html: string;
   replyTo?: string;
+  mailerHeader?: string;
 }): Promise<SendResult> {
   const transport = getTransport();
   const { fromEmail, fromName } = smtpConfig();
@@ -69,7 +70,7 @@ async function sendMail(args: {
       html: args.html,
       priority: "normal",
       headers: {
-        "X-Mailer": "CHCS Temple Contact Form",
+        "X-Mailer": args.mailerHeader ?? "CHCS Temple Contact Form",
       },
     });
     return { ok: true };
@@ -77,6 +78,11 @@ async function sendMail(args: {
     const msg = e instanceof Error ? e.message : String(e);
     return { ok: false, error: msg };
   }
+}
+
+export function getSiteMailAddresses() {
+  const { fromEmail, replyTo, inbox } = smtpConfig();
+  return { fromEmail, replyTo, inbox };
 }
 
 export function isContactEmailConfigured() {
@@ -99,7 +105,7 @@ export async function sendContactEmails(
   const { inbox, fromEmail, replyTo } = smtpConfig();
   const temple = buildTempleEnquiryEmail(data);
 
-  const toTemple = await sendMail({
+  const toTemple = await sendSiteMail({
     to: inbox,
     subject: temple.subject,
     text: temple.text,
@@ -110,7 +116,7 @@ export async function sendContactEmails(
 
   const confirm = buildVisitorConfirmationEmail(data, replyTo, fromEmail);
 
-  const toVisitor = await sendMail({
+  const toVisitor = await sendSiteMail({
     to: data.email,
     subject: confirm.subject,
     text: confirm.text,

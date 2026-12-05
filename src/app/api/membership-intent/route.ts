@@ -5,8 +5,11 @@ import {
   getDonationPaymentUrl,
   getMembershipFeeGbp,
   getMembershipPaymentUrl,
-  visit,
 } from "@/content/site";
+import {
+  createSumupHostedCheckout,
+  isSumupCheckoutConfigured,
+} from "@/lib/sumup/checkout";
 
 const TABLE = "membership_payment_intents";
 
@@ -22,6 +25,17 @@ function parseAmount(raw: unknown) {
   const n = Number(t.replace(/,/g, ""));
   if (!Number.isFinite(n) || n <= 0 || n > 100000) return null;
   return Math.round(n * 100) / 100;
+}
+
+function isValidEmail(raw: string) {
+  if (!raw) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
+}
+
+function paymentDescription(kind: string, year: number) {
+  if (kind === "donation") return `CHCS Temple donation (${year})`;
+  if (kind === "membership_donation") return `CHCS membership + donation ${year}`;
+  return `CHCS yearly membership ${year}`;
 }
 
 export async function POST(req: Request) {
@@ -58,13 +72,18 @@ export async function POST(req: Request) {
   const membershipFee = getMembershipFeeGbp();
   const membershipLink = clean(getMembershipPaymentUrl(), 500);
   const donationLink = clean(getDonationPaymentUrl(), 500) || membershipLink;
-  // Donation-only → open SumUp link; membership / membership+donation → fixed £15/£20 by year.
-  const sumupUrl =
+  const fallbackSumupUrl =
     (kind === "donation" ? donationLink : membershipLink) || null;
 
   if (!fullName || !phone) {
     return NextResponse.json(
       { ok: false, error: "Missing fullName or phone." },
+      { status: 400 },
+    );
+  }
+  if (!isValidEmail(email)) {
+    return NextResponse.json(
+      { ok: false, error: "Please enter a valid email address, or leave it blank." },
       { status: 400 },
     );
   }
@@ -94,6 +113,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Missing or invalid amount." }, { status: 400 });
   }
 
+  const useSumupApi = isSumupCheckoutConfigured();
   const row = {
     full_name: fullName,
     nickname,
@@ -105,7 +125,8 @@ export async function POST(req: Request) {
     membership_year: membershipYear,
     message,
     user_agent: userAgent,
-    sumup_url: sumupUrl,
+    sumup_url: fallbackSumupUrl,
+    payment_status: useSumupApi ? "pending" : "link_only",
   };
 
   const { data, error } = await sb
@@ -118,5 +139,44 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, id: (data as { id: string } | null)?.id ?? null });
+  const intentId = (data as { id: string } | null)?.id ?? null;
+  if (!intentId) {
+    return NextResponse.json({ ok: false, error: "Could not create payment record." }, { status: 500 });
+  }
+
+  let paymentUrl = fallbackSumupUrl;
+
+  if (useSumupApi) {
+    try {
+      const checkout = await createSumupHostedCheckout({
+        checkoutReference: intentId,
+        amountGbp,
+        description: paymentDescription(kind, membershipYear),
+      });
+      paymentUrl = checkout.hostedCheckoutUrl;
+      await sb
+        .from(TABLE)
+        .update({
+          sumup_checkout_id: checkout.id,
+          sumup_url: checkout.hostedCheckoutUrl,
+        })
+        .eq("id", intentId);
+    } catch (e) {
+      // Fall back to static payment link so the member can still pay.
+      const msg = e instanceof Error ? e.message : "SumUp checkout failed.";
+      console.error("[membership-intent] SumUp checkout error:", msg);
+      await sb.from(TABLE).update({ payment_status: "link_only" }).eq("id", intentId);
+    }
+  }
+
+  if (!paymentUrl) {
+    return NextResponse.json({ ok: false, error: "Payment link is missing." }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id: intentId,
+    paymentUrl,
+    emailOptionalNote: Boolean(email),
+  });
 }

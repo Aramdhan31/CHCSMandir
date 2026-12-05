@@ -653,8 +653,16 @@ export const communityProgrammes = {
     "Alongside religious and cultural events, the Temple hosts regular activities open to the wider community.",
   items: [
     {
-      title: "Wednesday Lunch Club",
-      detail: "Wednesdays, 11:00am – 2:00pm.",
+      title: "Wednesday Club for Seniors",
+      detail: "Every Wednesday, 11:00am – 2:00pm.",
+      /** Extra lines under the short detail (home Community programmes section). */
+      body: [
+        "Everyone is welcome — singing and music, discussions and lectures, and time with friends.",
+        "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£4 per person). Donations are always welcome.",
+      ],
+      imageSrc: "/wednesday-club.jpg",
+      imageAlt:
+        "Wednesday Club for Seniors flyer — every Wednesday 11am–2pm at 16 Ostade Road, with tea, biscuits and a £4 vegetarian meal",
     },
     {
       title: "School visits",

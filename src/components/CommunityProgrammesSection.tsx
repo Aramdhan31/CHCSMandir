@@ -1,7 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { communityProgrammes, visit } from "@/content/site";
 
 export function CommunityProgrammesSection() {
+  const featured = communityProgrammes.items.find((item) => "imageSrc" in item && item.imageSrc);
+  const others = communityProgrammes.items.filter((item) => item !== featured);
+
   return (
     <section
       id="community"
@@ -21,8 +25,36 @@ export function CommunityProgrammesSection() {
           </p>
         </header>
 
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {communityProgrammes.items.map((item) => (
+        {featured && "imageSrc" in featured && featured.imageSrc ? (
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
+            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-gold/20 bg-white shadow-md ring-1 ring-gold/10 lg:mx-0">
+              <Image
+                src={featured.imageSrc}
+                alt={"imageAlt" in featured && featured.imageAlt ? featured.imageAlt : featured.title}
+                width={648}
+                height={907}
+                className="h-auto w-full"
+                sizes="(max-width: 1024px) 24rem, 22rem"
+              />
+            </figure>
+            <div className="min-w-0">
+              <h3 className="font-display text-2xl font-semibold text-deep sm:text-3xl">
+                {featured.title}
+              </h3>
+              <p className="mt-3 text-lg leading-relaxed text-earth">{featured.detail}</p>
+              {"body" in featured && featured.body
+                ? featured.body.map((line) => (
+                    <p key={line} className="mt-3 text-base leading-relaxed text-earth">
+                      {line}
+                    </p>
+                  ))
+                : null}
+            </div>
+          </div>
+        ) : null}
+
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+          {others.map((item) => (
             <li
               key={item.title}
               className="rounded-2xl border border-gold/25 bg-white/90 p-6 shadow-md ring-1 ring-gold/15 sm:p-7"

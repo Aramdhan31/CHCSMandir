@@ -116,11 +116,6 @@ export function MembershipPayForm() {
           return;
         }
       }
-      if (!paymentUrl) {
-        setError("Payment link is missing.");
-        return;
-      }
-
       setBusy(true);
       try {
         const res = await fetch("/api/membership-intent", {
@@ -128,21 +123,31 @@ export function MembershipPayForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+        const json = (await res.json().catch(() => null)) as
+          | { ok?: boolean; error?: string; paymentUrl?: string }
+          | null;
         if (!res.ok) {
-          const msg = await res
-            .json()
-            .then((j) => (j && typeof j.error === "string" ? j.error : "Could not save your details."))
-            .catch(() => "Could not save your details.");
-          setError(msg);
+          setError(
+            json && typeof json.error === "string"
+              ? json.error
+              : "Could not save your details.",
+          );
           setBusy(false);
           return;
         }
+        const nextUrl =
+          (json && typeof json.paymentUrl === "string" && json.paymentUrl.trim()) ||
+          paymentUrl;
+        if (!nextUrl) {
+          setError("Payment link is missing.");
+          setBusy(false);
+          return;
+        }
+        window.location.href = nextUrl;
       } catch {
         setError("Could not save your details. Please try again.");
         setBusy(false);
-        return;
       }
-      window.location.href = paymentUrl;
     },
     [donationExtraGbp, donationOnlyGbp, paymentChoice, paymentUrl, payload],
   );
@@ -226,7 +231,12 @@ export function MembershipPayForm() {
                     value={email}
                     onChange={(ev) => setEmail(ev.target.value)}
                     className={inputClass}
+                    placeholder="name@example.com"
                   />
+                  <span className="mt-1 block text-xs leading-snug text-earth/70">
+                    Optional — add it if you want a confirmation email after your SumUp payment goes
+                    through.
+                  </span>
                 </label>
                 <label className="block min-w-0">
                   <span className={labelClass}>Phone</span>
@@ -339,11 +349,9 @@ export function MembershipPayForm() {
                         </span>
                       </p>
                       <p className="rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 text-xs leading-snug text-deep">
-                        SumUp will take the{" "}
-                        <strong className="tabular-nums">£{fee.toFixed(2)}</strong> membership
-                        (locked). Your extra{" "}
-                        <strong className="tabular-nums">£{extraParsed.toFixed(2)}</strong> donation
-                        is saved for the Temple — add it as a tip on SumUp if shown.
+                        On the next screen, pay{" "}
+                        <strong className="tabular-nums">£{comboTotal.toFixed(2)}</strong> total
+                        (membership £{fee.toFixed(2)} + donation £{extraParsed.toFixed(2)}).
                       </p>
                     </div>
                   ) : (
