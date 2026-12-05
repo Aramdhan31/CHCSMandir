@@ -12,7 +12,7 @@ export const site = {
   nameShort: "CHCS",
   nameFull: "Caribbean Hindu Cultural Society",
   tagline:
-    "CHCS Temple (also known as CHCS Mandir) — a Hindu Temple in Brixton, South London, open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
+    "A Hindu Temple in Brixton, South London — open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
 } as const;
 
 /**
@@ -27,7 +27,7 @@ export const brand = {
   /** Ultra-short (e.g. legacy links); header uses site.nameFull */
   wordmark: site.nameShort,
   /** Browser tab, install name, Open Graph short line — icons from `npm run icons` */
-  appName: "CHCS Temple",
+  appName: "Caribbean Hindu Cultural Society",
 } as const;
 
 export const hero = {

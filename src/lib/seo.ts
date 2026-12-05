@@ -1,4 +1,4 @@
-import { brand, charityLegal, footer, site, visit } from "@/content/site";
+import { brand, charityLegal, footer, visit } from "@/content/site";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 /** Search aliases people type — any capitalisation; Google matches case-insensitively. */
@@ -14,14 +14,13 @@ export const seoAlternateNames = [
   "C H S",
 ] as const;
 
+/** Shown in Google results — lead with the full society name. */
 export const seoTitleDefault =
-  "CHCS Temple | Caribbean Hindu Cultural Society | Brixton Mandir";
+  "Caribbean Hindu Cultural Society | Brixton Hindu Temple";
 
-export const seoDescription = [
-  "CHCS Temple (Caribbean Hindu Cultural Society) — Hindu mandir at 16 Ostade Road, Brixton Hill, London SW2 2BB.",
-  "Search CHCS, CHCS Temple or CHCS Mandir for festivals, membership, visit details and community programmes.",
-  site.tagline,
-].join(" ");
+/** Meta description for Google snippets — keep clear of schedule lines Google may latch onto. */
+export const seoDescription =
+  "The Caribbean Hindu Cultural Society (CHCS) is a Hindu temple and cultural centre at 16 Ostade Road, Brixton Hill, London SW2 2BB. Open to all for worship, festivals, membership and community programmes.";
 
 export function buildSiteJsonLd() {
   const base = getSiteUrl();

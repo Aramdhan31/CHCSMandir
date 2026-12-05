@@ -44,8 +44,8 @@ const socialShareImage = {
 export const metadata: Metadata = {
   title: {
     default: seoTitleDefault,
-    // Leading CHCS survives tab truncation (browsers usually clip the end first).
-    template: `${site.nameShort} Temple — %s`,
+    // Full name first so Google / browser tabs show the society, not only “CHCS Temple”.
+    template: `${site.nameFull} — %s`,
   },
   description: seoDescription,
   keywords: [
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     title: seoTitleDefault,
     description: seoDescription,
     url: siteUrl,
-    siteName: `${brand.appName} · ${site.nameFull}`,
+    siteName: site.nameFull,
     locale: "en_GB",
     type: "website",
     images: [socialShareImage],
