@@ -768,7 +768,7 @@ export const visit = {
   phoneHref: "tel:+442086740755",
   emailLabel: "Email",
   email: "om@chcstemple.org",
-  membershipHeading: "CHCS membership",
+  membershipHeading: "CHCS Memberships & Donation",
   /**
    * `{fee}` is replaced with the active membership amount (London date).
    */

@@ -46,8 +46,8 @@ export function MembershipSection() {
             <div className="hidden shrink-0 justify-self-end lg:block lg:w-full">
               <div className="relative mx-auto aspect-square w-full max-w-[17.5rem]">
                 <Image
-                  src="/ganesh-bhagwan.png"
-                  alt="Lord Ganesh"
+                  src="/laxmi-maa.jpg"
+                  alt="Laxmi Maa, goddess of wealth"
                   fill
                   sizes="(max-width: 1024px) 0px, 280px"
                   className="object-contain object-center"
