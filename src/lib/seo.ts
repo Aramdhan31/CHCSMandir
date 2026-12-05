@@ -20,7 +20,11 @@ export const seoAlternateNames = [
  */
 export const seoTitleDefault = "Caribbean Hindu Cultural Society | Brixton";
 
-/** Meta description — ~150–160 characters so the snippet fits without awkward cut-off. */
+/**
+ * Meta description Google should show.
+ * Keep schedule lines out of early page copy (and use data-nosnippet) so Google does not
+ * invent “Wednesdays, 11:00am…” snippets from the body instead of this text.
+ */
 export const seoDescription =
   "Caribbean Hindu Cultural Society (CHCS) — Hindu temple at 16 Ostade Road, Brixton, London SW2 2BB. Open to all for worship, festivals and community.";
 

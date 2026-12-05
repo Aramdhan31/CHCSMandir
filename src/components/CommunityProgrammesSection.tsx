@@ -78,10 +78,16 @@ export function CommunityProgrammesSection() {
               <h3 className="font-display text-2xl font-semibold text-deep sm:text-3xl">
                 {featured.title}
               </h3>
-              <p className="mt-3 text-lg leading-relaxed text-earth">{featured.detail}</p>
+              <p className="mt-3 text-lg leading-relaxed text-earth" data-nosnippet>
+                {featured.detail}
+              </p>
               {"body" in featured && featured.body
                 ? featured.body.map((line) => (
-                    <p key={line} className="mt-3 text-base leading-relaxed text-earth">
+                    <p
+                      key={line}
+                      className="mt-3 text-base leading-relaxed text-earth"
+                      data-nosnippet
+                    >
                       {withDonationLinks(line)}
                     </p>
                   ))
@@ -99,7 +105,9 @@ export function CommunityProgrammesSection() {
               <h3 className="font-display text-xl font-semibold text-deep">
                 {item.title}
               </h3>
-              <p className="mt-3 text-base leading-relaxed text-earth">{item.detail}</p>
+              <p className="mt-3 text-base leading-relaxed text-earth" data-nosnippet>
+                {item.detail}
+              </p>
               {item.detail.toLowerCase().includes("email") ? (
                 <p className="mt-4 text-sm">
                   <a

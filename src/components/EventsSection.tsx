@@ -165,7 +165,8 @@ export async function EventsSection() {
             ) : null}
           </div>
           <p className="mt-4 text-lg text-earth">{events.intro}</p>
-          <p className="mt-2 text-base text-earth/90">
+          {/* data-nosnippet: keep weekly hours out of Google search result text */}
+          <p className="mt-2 text-base text-earth/90" data-nosnippet>
             <span className="font-semibold text-deep">Wednesday Lunch Club</span>: Wednesdays, 11:00am
             – 2:00pm.
           </p>
