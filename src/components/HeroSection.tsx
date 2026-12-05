@@ -38,9 +38,9 @@ export function HeroSection() {
           </p>
           <p
             className="mt-1.5 text-center font-display text-[0.6rem] font-medium uppercase tracking-[0.28em] text-gold/80 sm:mt-2 sm:text-sm sm:tracking-[0.38em]"
-            aria-label="C.H.C.S"
+            aria-label="CHCS — Caribbean Hindu Cultural Society"
           >
-            C.H.C.S
+            CHCS
           </p>
         </div>
 

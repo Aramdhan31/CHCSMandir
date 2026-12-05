@@ -7,7 +7,9 @@ import {
 } from "@/components/AccessibilityControls";
 import { HashScrollHandler } from "@/components/HashScrollHandler";
 import { ImagePrivacyGuard } from "@/components/ImagePrivacyGuard";
+import { SiteJsonLd } from "@/components/SiteJsonLd";
 import { brand, site } from "@/content/site";
+import { seoAlternateNames, seoDescription, seoTitleDefault } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/siteUrl";
 
 const fraunces = Fraunces({
@@ -31,7 +33,6 @@ export const viewport: Viewport = {
 };
 
 const siteUrl = getSiteUrl();
-const siteDescription = `${site.nameFull} — Hindu Temple at 16 Ostade Road, London SW2 2BB. ${site.tagline}`;
 /** Stable public URL WhatsApp / Facebook can fetch (not the tab Om icon). */
 const socialShareImage = {
   url: "/og-share.jpg",
@@ -42,35 +43,56 @@ const socialShareImage = {
 
 export const metadata: Metadata = {
   title: {
-    default: brand.appName,
+    default: seoTitleDefault,
     // Leading CHCS survives tab truncation (browsers usually clip the end first).
-    template: `${site.nameShort} — %s`,
+    template: `${site.nameShort} Temple — %s`,
   },
-  description: siteDescription,
+  description: seoDescription,
+  keywords: [
+    ...seoAlternateNames,
+    "Hindu Temple Brixton",
+    "Hindu Mandir London",
+    "Ostade Road Temple",
+    "Brixton Hill Hindu Temple",
+    "Caribbean Hindu",
+    "South London Mandir",
+  ],
   metadataBase: new URL(siteUrl),
   applicationName: brand.appName,
+  category: "religion",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: `${site.nameShort} · ${brand.appName} · ${site.nameFull}`,
-    description: site.tagline,
+    title: seoTitleDefault,
+    description: seoDescription,
     url: siteUrl,
-    siteName: site.nameFull,
+    siteName: `${brand.appName} · ${site.nameFull}`,
     locale: "en_GB",
     type: "website",
     images: [socialShareImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: brand.appName,
-    description: site.tagline,
+    title: seoTitleDefault,
+    description: seoDescription,
     images: [socialShareImage.url],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  // Optional: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in production after Search Console setup.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   // Tab/bookmark: `icon.png` + `apple-icon.png` (red Om via `npm run icons`).
   // Social link preview: `public/og-share.jpg` (mandir interior) — explicit so WhatsApp does not fall back to the Om.
 };
@@ -88,6 +110,7 @@ export default function RootLayout({
     >
       <head>
         <meta name="format-detection" content="telephone=no" />
+        <SiteJsonLd />
       </head>
       <body suppressHydrationWarning>
         <AccessibilityProvider>

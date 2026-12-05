@@ -35,7 +35,7 @@ export default function LegalPage() {
       <p className="text-base leading-relaxed text-earth sm:text-lg">
         This website is operated by{" "}
         <strong className="text-deep">{charityLegal.registeredName}</strong> (also known as{" "}
-        {charityLegal.workingName}), a {charityLegal.organisationType.toLowerCase()}.
+        {charityLegal.workingName}), a registered charity in England and Wales.
       </p>
 
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:gap-12">
@@ -134,7 +134,7 @@ export default function LegalPage() {
         className="rounded-2xl border border-gold/20 bg-parchment-muted/35 px-5 py-5 sm:px-6"
       >
         <h2 id="fundraising-heading" className="font-display text-xl font-semibold text-deep">
-          Memberships & donations
+          Membership & donations
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-earth sm:text-base">
           Online membership and donation payments on this site are collected for{" "}
@@ -143,7 +143,7 @@ export default function LegalPage() {
         </p>
         <p className="mt-3">
           <Link href="/#membership" className={linkClass}>
-            Go to Memberships & Donation
+            Go to Membership & donations
           </Link>
         </p>
       </section>

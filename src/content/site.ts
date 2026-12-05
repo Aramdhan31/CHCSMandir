@@ -12,7 +12,7 @@ export const site = {
   nameShort: "CHCS",
   nameFull: "Caribbean Hindu Cultural Society",
   tagline:
-    "A Hindu Temple in Brixton, South London - open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
+    "CHCS Temple (also known as CHCS Mandir) — a Hindu Temple in Brixton, South London, open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
 } as const;
 
 /**
@@ -31,7 +31,8 @@ export const brand = {
 } as const;
 
 export const hero = {
-  eyebrow: "Welcome",
+  /** Visible search cue: CHCS / Temple / Mandir (Google ignores capitalisation). */
+  eyebrow: "CHCS Temple · Brixton Mandir",
   /** Full line for metadata / accessibility; hero displays `titleLines` on two lines. */
   title: "Caribbean Hindu Cultural Society",
   titleLines: ["Caribbean Hindu", "Cultural Society"] as const,
@@ -513,7 +514,7 @@ export const about = {
     {
       heading: "Our Temple today",
       paragraphs: [
-        "The Caribbean Hindu Cultural Society, based in South London, was the UK’s first Hindu organisation for the promotion of Hinduism and Hindu Culture.",
+        "The Caribbean Hindu Cultural Society, based in South London, was the UK’s first Hindu organisation for the promotion of Hinduism and Hindu culture.",
         "Over the years it has evolved as a cohesive society reaching out to the wider community, providing a range of cultural programmes and activities which anyone of any age and cultural background may attend.",
         "In 2000, the name of the Society was changed to “Caribbean Hindu Cultural Society”. The Temple was formally registered with Lambeth Council as a Place of Worship and as a place for the Solemnisation of Marriages on 30th January 2001.",
         "In addition to regular Sunday Havan (four Sundays per month) all Hindu festivals are celebrated with full English translation. The audience is encouraged to participate as and when appropriate under the guidance of the officiating Pandit.",
@@ -523,7 +524,7 @@ export const about = {
     {
       heading: "Our Temple's history",
       paragraphs: [
-        "In May 1959, a group of young immigrants who came to the UK to further their academic and professional studies, held an inaugural meeting to establish a Hindu Organisation in London. This was successfully achieved and they named it the “HINDU DHARMA SABHA”. In 1961, the name was changed to “CARIBBEAN HINDU SOCIETY”.",
+        "In May 1959, a group of young immigrants who came to the UK to further their academic and professional studies, held an inaugural meeting to establish a Hindu organisation in London. This was successfully achieved and they named it the “HINDU DHARMA SABHA”. In 1961, the name was changed to “CARIBBEAN HINDU SOCIETY”.",
         "From 1959 to 1972, Committee Meetings of the group were held in their rented living accommodation whilst AGM’s and major religious festivals such as Divali, were held either at Hammersmith or Lambeth Town Hall.",
         "In 1966 the first Constitution of the Society was prepared and in 1967 it was approved by the Charity Commission and Charity status obtained. Fund raising to purchase a building was seen as a priority and in 1967, chartered flights to Guyana were organised. These proved to be very popular and therefore successful. However, in 1969 this operation had to cease because Charity Law did not permit permanent trading. By this time the management committee had acquired £11,000.00 for the purchase of a building.",
         "In 1972 a bid of £6,500.00 cash was made for the purchase of 16 Ostade Road. The building was last used by the Federation of Boys Scouts Incorporated but when it was obtained, it was in a derelict state and almost completely destroyed by fire some time previously .Refurbishment was started by the members. In 1978 a successful grant application was made to Lambeth Council and in 1982 building works were completed and the Temple became fully operational.",
@@ -768,7 +769,7 @@ export const visit = {
   phoneHref: "tel:+442086740755",
   emailLabel: "Email",
   email: "om@chcstemple.org",
-  membershipHeading: "CHCS Memberships & Donation",
+  membershipHeading: "CHCS Membership & donations",
   /**
    * `{fee}` is replaced with the active membership amount (London date).
    */
@@ -860,7 +861,13 @@ export const footer = {
 export const charityLegal = {
   registeredName: "The Caribbean Hindu Cultural Society",
   workingName: "Caribbean Hindu Cultural Society",
-  alsoKnownAs: ["C H S", "The Caribbean Hindu Society"] as const,
+  alsoKnownAs: [
+    "CHCS",
+    "CHCS Temple",
+    "CHCS Mandir",
+    "C H S",
+    "The Caribbean Hindu Society",
+  ] as const,
   charityNumber: "249559",
   registerUrl:
     "https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/249559",
