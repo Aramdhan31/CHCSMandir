@@ -84,7 +84,7 @@ export default function LegalPage() {
                 {charityLegal.commissionPhoneDisplay}
               </a>
               <span className="mt-1 block text-sm text-earth/75">
-                On the Charity Commission contact page (update there if out of date)
+                On the Charity Commission contact page
               </span>
             </Fact>
             <Fact label="Website">{charityLegal.websiteDomain}</Fact>
