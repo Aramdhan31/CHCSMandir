@@ -71,18 +71,22 @@ export function EventImageLightbox({
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="w-full max-w-5xl">
-            <div className="flex items-center justify-between gap-4 pb-3">
+          <div className="relative w-full max-w-5xl">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="absolute -top-1 right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white shadow-lg backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:-right-2 sm:-top-2"
+              aria-label="Close enlarged image"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden>
+                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+
+            <div className="flex items-center justify-between gap-4 pb-3 pr-12">
               <p id={titleId} className="truncate font-display text-sm font-semibold text-white/90">
                 {alt}
               </p>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
-              >
-                Close
-              </button>
             </div>
 
             <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-black/30 shadow-2xl">
