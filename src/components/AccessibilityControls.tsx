@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { charityLegal } from "@/content/site";
 
 const STORAGE_KEY = "chcs-a11y";
@@ -19,6 +28,18 @@ const DEFAULTS: A11yPrefs = {
   underlineLinks: false,
   reduceMotion: false,
 };
+
+type A11yContextValue = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  toggleOpen: () => void;
+  panelId: string;
+  prefs: A11yPrefs;
+  update: (partial: Partial<A11yPrefs>) => void;
+  reset: () => void;
+};
+
+const A11yContext = createContext<A11yContextValue | null>(null);
 
 function readPrefs(): A11yPrefs {
   if (typeof window === "undefined") return DEFAULTS;
@@ -40,8 +61,30 @@ function applyPrefs(prefs: A11yPrefs) {
   root.classList.toggle("a11y-reduce-motion", prefs.reduceMotion);
 }
 
-/** Floating accessibility button + panel (WCAG-oriented display preferences). */
-export function AccessibilityControls() {
+function useA11y() {
+  const ctx = useContext(A11yContext);
+  if (!ctx) {
+    throw new Error("Accessibility controls must be used within AccessibilityProvider");
+  }
+  return ctx;
+}
+
+/** Universal access icon — the figure-in-a-circle most sites use for accessibility. */
+function AccessibilityIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+      focusable="false"
+    >
+      <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3.25A1.75 1.75 0 1 1 10.25 7 1.75 1.75 0 0 1 12 5.25zM8.1 9.35a.9.9 0 0 1 .9-.85h6a.9.9 0 0 1 0 1.8h-1.55v2.05l1.55 5.05a.9.9 0 1 1-1.72.54L12 14.7l-1.28 3.24a.9.9 0 1 1-1.72-.54l1.55-5.05V10.3H9a.9.9 0 0 1-.9-.95z" />
+    </svg>
+  );
+}
+
+export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState<A11yPrefs>(DEFAULTS);
@@ -52,7 +95,16 @@ export function AccessibilityControls() {
     applyPrefs(initial);
   }, []);
 
-  function update(partial: Partial<A11yPrefs>) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const update = useCallback((partial: Partial<A11yPrefs>) => {
     setPrefs((prev) => {
       const next = { ...prev, ...partial };
       applyPrefs(next);
@@ -63,9 +115,9 @@ export function AccessibilityControls() {
       }
       return next;
     });
-  }
+  }, []);
 
-  function reset() {
+  const reset = useCallback(() => {
     setPrefs(DEFAULTS);
     applyPrefs(DEFAULTS);
     try {
@@ -73,20 +125,54 @@ export function AccessibilityControls() {
     } catch {
       /* ignore */
     }
-  }
+  }, []);
+
+  const toggleOpen = useCallback(() => {
+    setOpen((v) => !v);
+  }, []);
+
+  const value = useMemo(
+    () => ({ open, setOpen, toggleOpen, panelId, prefs, update, reset }),
+    [open, toggleOpen, panelId, prefs, update, reset],
+  );
+
+  return <A11yContext.Provider value={value}>{children}</A11yContext.Provider>;
+}
+
+/** Compact header control — next to the burger on mobile / tablet. */
+export function AccessibilityHeaderButton() {
+  const { open, toggleOpen, panelId } = useA11y();
+
+  return (
+    <button
+      type="button"
+      className="ml-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-md border border-parchment/35 bg-parchment/10 text-parchment transition hover:bg-parchment/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:hidden"
+      aria-expanded={open}
+      aria-controls={panelId}
+      aria-label={open ? "Close accessibility options" : "Accessibility options"}
+      onClick={toggleOpen}
+    >
+      <AccessibilityIcon className="h-6 w-6" />
+    </button>
+  );
+}
+
+/** Panel + desktop floating button. */
+export function AccessibilityControls() {
+  const { open, setOpen, toggleOpen, panelId, prefs, update, reset } = useA11y();
 
   const toggleClass =
     "flex w-full items-center justify-between gap-3 rounded-lg border border-gold/25 bg-white/90 px-3 py-2.5 text-left text-sm text-deep transition hover:border-gold/45";
 
   return (
-    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-[60] flex flex-col items-start gap-2">
+    <>
       {open ? (
         <div
           id={panelId}
           role="dialog"
           aria-modal="false"
           aria-label="Accessibility options"
-          className="pointer-events-auto w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-gold/30 bg-parchment p-4 shadow-xl ring-1 ring-gold/15"
+          className="fixed z-[70] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-gold/30 bg-parchment p-4 shadow-xl ring-1 ring-gold/15 max-lg:right-[max(0.75rem,env(safe-area-inset-right))] max-lg:top-[calc(var(--site-header-height,3.5rem)+0.5rem)] lg:bottom-[max(4.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] lg:left-[max(0.75rem,env(safe-area-inset-left))] lg:right-auto lg:top-auto"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -179,18 +265,18 @@ export function AccessibilityControls() {
         </div>
       ) : null}
 
-      <button
-        type="button"
-        className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-gold/40 bg-deep px-4 py-2.5 text-sm font-semibold text-parchment shadow-lg ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span aria-hidden className="text-base leading-none">
-          A
-        </span>
-        Accessibility
-      </button>
-    </div>
+      <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-[60] hidden lg:block">
+        <button
+          type="button"
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-gold/40 bg-deep px-4 py-2.5 text-sm font-semibold text-parchment shadow-lg ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={toggleOpen}
+        >
+          <AccessibilityIcon className="h-5 w-5" />
+          Accessibility
+        </button>
+      </div>
+    </>
   );
 }

@@ -87,18 +87,7 @@ export default function LegalPage() {
                 On the Charity Commission contact page (update there if out of date)
               </span>
             </Fact>
-            <Fact label="Website">
-              {charityLegal.websiteDomain}
-              <span className="mt-1 block text-sm text-earth/75">
-                {charityLegal.websiteNote}
-              </span>
-            </Fact>
-            <Fact label="Email domain">
-              {charityLegal.emailDomain}
-              <span className="mt-1 block text-sm text-earth/75">
-                {charityLegal.emailDomainNote}
-              </span>
-            </Fact>
+            <Fact label="Website">{charityLegal.websiteDomain}</Fact>
             <Fact label="Also known as">{charityLegal.alsoKnownAs.join(" · ")}</Fact>
           </dl>
 

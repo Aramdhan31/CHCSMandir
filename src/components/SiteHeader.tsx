@@ -7,6 +7,7 @@ import {
   queueScrollToElement,
   scrollBehaviorPreference,
 } from "@/lib/scrollToHashTarget";
+import { AccessibilityHeaderButton } from "@/components/AccessibilityControls";
 import { brand, leadershipPageMeta, site } from "@/content/site";
 
 const nav = [
@@ -152,9 +153,11 @@ export function SiteHeader() {
             </ul>
           </nav>
 
+          <AccessibilityHeaderButton />
+
           <button
             type="button"
-            className="ml-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md border border-parchment/35 bg-parchment/10 text-parchment lg:hidden"
+            className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md border border-parchment/35 bg-parchment/10 text-parchment lg:hidden"
             aria-expanded={open}
             aria-controls="primary-nav-mobile"
             aria-label={open ? "Close menu" : "Open menu"}
