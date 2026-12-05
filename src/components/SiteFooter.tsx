@@ -118,8 +118,7 @@ export function SiteFooter() {
             >
               Built by {footer.builtByName}
             </a>
-            <span className="text-parchment-muted">
-              {" "}
+            <span className="mt-0.5 block text-[0.65rem] text-parchment-muted/90 sm:text-[0.7rem]">
               ({footer.builtByRoles})
             </span>
           </p>
