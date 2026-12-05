@@ -34,8 +34,10 @@ export function LegalPageShell({
             </p>
           </div>
         </header>
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="prose-legal space-y-6 text-base leading-relaxed text-earth">{children}</div>
+        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="prose-legal space-y-10 text-base leading-relaxed text-earth sm:space-y-12">
+            {children}
+          </div>
           <nav
             className="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t border-gold/20 pt-6 text-sm font-semibold text-gold-dim"
             aria-label="Legal pages"

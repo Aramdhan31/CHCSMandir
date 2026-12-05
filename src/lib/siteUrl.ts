@@ -14,5 +14,5 @@ export function getSiteUrl(): string {
   if (vercel) return `https://${vercel.replace(/^https?:\/\//, "")}`;
 
   if (process.env.NODE_ENV === "development") return "http://localhost:3000";
-  return "https://www.chcstemple.org";
+  return "https://www.chcstemple.org.uk";
 }

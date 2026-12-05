@@ -1,5 +1,5 @@
 /**
- * CHCS website copy — single source of truth (aligned with chcstemple.org).
+ * CHCS website copy — single source of truth (aligned with chcstemple.org.uk; email uses @chcstemple.org).
  * Optional preview strip: set NEXT_PUBLIC_PREVIEW_BANNER in .env.local
  */
 
@@ -880,8 +880,17 @@ export const charityLegal = {
   commissionPhoneDisplay: "+44 (0)20 8645 9684",
   commissionPhoneHref: "tel:+442086459684",
   email: "om@chcstemple.org",
-  /** Domains / sites we operate for the Temple (historic plaque + current). */
-  websites: ["chcstemple.org", "chcstemple.org.uk"] as const,
+  /**
+   * Legacy domain kept only for Temple email (e.g. om@…).
+   * Not the public website — do not present chcstemple.org as the site.
+   */
+  emailDomain: "chcstemple.org",
+  /** Public website domain (this site / plaque / Charity Commission). */
+  websiteDomain: "chcstemple.org.uk",
+  websiteNote:
+    "Official public website. chcstemple.org is a legacy domain used for email only.",
+  emailDomainNote:
+    "Mailbox domain for Temple email (e.g. om@chcstemple.org). Not linked as a public website.",
   plaqueImageSrc: "/charity-plaque.jpg",
   plaqueImageAlt:
     "Gold plaque at the Temple entrance — Caribbean Hindu Cultural Society, 16 Ostade Road, Brixton Hill, London SW2 2BB, www.chcstemple.org.uk, Registered Charity No 249559",
