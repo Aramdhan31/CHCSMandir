@@ -77,6 +77,9 @@ export type SiteEventItem = {
   time?: string;
   href?: string;
   cta?: string;
+  /** Optional link to membership / donations (e.g. when a poster mentions donations). */
+  donateHref?: string;
+  donateCta?: string;
 };
 
 /**
@@ -174,6 +177,8 @@ export function getNextMonthlySatsangEvent(now = new Date()): SiteEventItem {
     time: "11:00",
     href,
     cta: "Add to calendar",
+    donateHref: "/#membership",
+    donateCta: "Membership & donations",
   };
 }
 
@@ -222,6 +227,8 @@ export function getNextBhajanSatsangEvent(now = new Date()): SiteEventItem {
     time: "15:00",
     href,
     cta: "Add to calendar",
+    donateHref: "/#membership",
+    donateCta: "Membership & donations",
   };
 }
 
@@ -281,6 +288,8 @@ export function buildMonthlySatsangSiteEventForDate(
     time: timeNorm,
     href: `/events/ics?${icsParams.toString()}`,
     cta: "Add to calendar",
+    donateHref: "/#membership",
+    donateCta: "Membership & donations",
   };
 }
 
@@ -314,6 +323,8 @@ export function buildBhajanSatsangSiteEventForDate(
     time: timeNorm,
     href: `/events/ics?${icsParams.toString()}`,
     cta: "Add to calendar",
+    donateHref: "/#membership",
+    donateCta: "Membership & donations",
   };
 }
 
@@ -658,7 +669,7 @@ export const communityProgrammes = {
       /** Extra lines under the short detail (home Community programmes section). */
       body: [
         "Everyone is welcome — singing and music, discussions and lectures, and time with friends.",
-        "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£4 per person). Donations are always welcome.",
+        "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£4 per person). Donations are always welcome — see Membership & donations.",
       ],
       imageSrc: "/wednesday-club.jpg",
       imageAlt:

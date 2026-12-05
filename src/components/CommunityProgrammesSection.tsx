@@ -1,6 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { communityProgrammes, visit } from "@/content/site";
+
+/** Turn donation wording into a link to the membership & donations section. */
+function withDonationLinks(text: string): ReactNode {
+  const marker = "Donations are always welcome — see Membership & donations.";
+  const idx = text.indexOf(marker);
+  if (idx === -1) {
+    const fallback = /(donations?)/i.exec(text);
+    if (!fallback || fallback.index == null) return text;
+    const i = fallback.index;
+    return (
+      <>
+        {text.slice(0, i)}
+        <Link
+          href="/#membership"
+          className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+        >
+          {fallback[0]}
+        </Link>
+        {text.slice(i + fallback[0].length)}
+      </>
+    );
+  }
+  return (
+    <>
+      {text.slice(0, idx)}
+      <Link
+        href="/#membership"
+        className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+      >
+        {marker}
+      </Link>
+      {text.slice(idx + marker.length)}
+    </>
+  );
+}
 
 export function CommunityProgrammesSection() {
   const featured = communityProgrammes.items.find((item) => "imageSrc" in item && item.imageSrc);
@@ -27,13 +63,13 @@ export function CommunityProgrammesSection() {
 
         {featured && "imageSrc" in featured && featured.imageSrc ? (
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
-            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-gold/20 bg-white shadow-md ring-1 ring-gold/10 lg:mx-0">
+            <figure className="mx-auto w-full max-w-sm rounded-2xl border border-gold/20 bg-white p-1.5 shadow-md ring-1 ring-gold/10 lg:mx-0">
               <Image
                 src={featured.imageSrc}
                 alt={"imageAlt" in featured && featured.imageAlt ? featured.imageAlt : featured.title}
-                width={648}
-                height={907}
-                className="h-auto w-full"
+                width={664}
+                height={944}
+                className="h-auto w-full rounded-xl"
                 sizes="(max-width: 1024px) 24rem, 22rem"
               />
             </figure>
@@ -45,7 +81,7 @@ export function CommunityProgrammesSection() {
               {"body" in featured && featured.body
                 ? featured.body.map((line) => (
                     <p key={line} className="mt-3 text-base leading-relaxed text-earth">
-                      {line}
+                      {withDonationLinks(line)}
                     </p>
                   ))
                 : null}

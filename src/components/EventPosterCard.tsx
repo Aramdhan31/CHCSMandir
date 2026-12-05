@@ -100,17 +100,35 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
                   {ev.cta}
                 </a>
               ) : null}
+              {ev.donateHref && ev.donateCta ? (
+                <a
+                  href={ev.donateHref}
+                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                >
+                  {ev.donateCta}
+                </a>
+              ) : null}
             </div>
-          ) : !ended && ev.href && ev.cta ? (
-            <div className="mt-auto pt-4">
-              <a
-                href={ev.href}
-                target={ev.href.startsWith("http") ? "_blank" : undefined}
-                rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
-              >
-                {ev.cta}
-              </a>
+          ) : !ended && (ev.href && ev.cta || ev.donateHref && ev.donateCta) ? (
+            <div className="mt-auto space-y-2 pt-4">
+              {ev.href && ev.cta ? (
+                <a
+                  href={ev.href}
+                  target={ev.href.startsWith("http") ? "_blank" : undefined}
+                  rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                >
+                  {ev.cta}
+                </a>
+              ) : null}
+              {ev.donateHref && ev.donateCta ? (
+                <a
+                  href={ev.donateHref}
+                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                >
+                  {ev.donateCta}
+                </a>
+              ) : null}
             </div>
           ) : null}
         </div>
