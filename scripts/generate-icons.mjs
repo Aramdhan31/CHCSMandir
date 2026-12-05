@@ -264,19 +264,26 @@ async function prepareZoomedSource(buf, zoom) {
     .toBuffer();
 }
 
-async function writeIcon(sourceBuf, size, outPath) {
+/** Deep temple brown — solid tile so Google’s tiny favicon stays readable (not a hollow PNG). */
+const ICON_TILE_BG = { r: 42, g: 24, b: 16, alpha: 255 };
+
+async function writeIcon(sourceBuf, size, outPath, { solid = false } = {}) {
+  const bg = solid
+    ? { r: ICON_TILE_BG.r, g: ICON_TILE_BG.g, b: ICON_TILE_BG.b, alpha: 1 }
+    : { r: 0, g: 0, b: 0, alpha: 0 };
+
   const { data, info } = await sharp(sourceBuf)
     .resize(size, size, {
       fit: "contain",
       position: "centre",
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
+      background: bg,
       kernel: sharp.kernel.lanczos3,
     })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  peelIconFringe(data, info.width, info.height);
+  if (!solid) peelIconFringe(data, info.width, info.height);
 
   await sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },
@@ -317,13 +324,20 @@ async function main() {
     const iconOut = path.join(root, "src", "app", "icon.png");
     const appleOut = path.join(root, "src", "app", "apple-icon.png");
     const publicFav = path.join(root, "public", "favicon.png");
+    const publicIcon = path.join(root, "public", "icon.png");
+    const publicApple = path.join(root, "public", "apple-icon.png");
+    const fav48 = path.join(root, "public", "favicon-48.png");
 
-    await writeIcon(zoomed, TAB_ICON, iconOut);
-    await writeIcon(zoomed, APPLE_ICON, appleOut);
-    await writeIcon(zoomed, TAB_ICON, publicFav);
+    // Solid deep tile for Google SERP favicon (transparent Om reads as a blue globe).
+    await writeIcon(zoomed, TAB_ICON, iconOut, { solid: true });
+    await writeIcon(zoomed, APPLE_ICON, appleOut, { solid: true });
+    await writeIcon(zoomed, TAB_ICON, publicFav, { solid: true });
+    await writeIcon(zoomed, TAB_ICON, publicIcon, { solid: true });
+    await writeIcon(zoomed, APPLE_ICON, publicApple, { solid: true });
+    await writeIcon(zoomed, 48, fav48, { solid: true });
 
     console.log(
-      `Tab/bookmark icons: icon.png + apple-icon.png + public/favicon.png from ${src.label} (zoom ${zoom}×) — red Om`,
+      `Tab/bookmark icons: icon.png + apple-icon.png + public favicons from ${src.label} (zoom ${zoom}×, solid tile) — Om logo`,
     );
   }
 

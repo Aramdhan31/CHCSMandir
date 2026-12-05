@@ -63,6 +63,16 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  // Explicit icons so Google can show the Om logo beside the site name (not the blue globe).
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon.png", sizes: "256x256", type: "image/png" },
+      { url: "/icon.png", sizes: "256x256", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "512x512", type: "image/png" }],
+    shortcut: "/favicon.ico",
+  },
   openGraph: {
     title: seoTitleDefault,
     description: seoDescription,

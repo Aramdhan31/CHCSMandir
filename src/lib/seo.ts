@@ -14,13 +14,15 @@ export const seoAlternateNames = [
   "C H S",
 ] as const;
 
-/** Shown in Google results — lead with the full society name. */
-export const seoTitleDefault =
-  "Caribbean Hindu Cultural Society | Brixton Hindu Temple";
+/**
+ * Google title — keep ~50–60 characters so the full name fits in the blue link.
+ * (Longer titles get cut; “CHCS Temple” alone is too short for the society name.)
+ */
+export const seoTitleDefault = "Caribbean Hindu Cultural Society | Brixton";
 
-/** Meta description for Google snippets — keep clear of schedule lines Google may latch onto. */
+/** Meta description — ~150–160 characters so the snippet fits without awkward cut-off. */
 export const seoDescription =
-  "The Caribbean Hindu Cultural Society (CHCS) is a Hindu temple and cultural centre at 16 Ostade Road, Brixton Hill, London SW2 2BB. Open to all for worship, festivals, membership and community programmes.";
+  "Caribbean Hindu Cultural Society (CHCS) — Hindu temple at 16 Ostade Road, Brixton, London SW2 2BB. Open to all for worship, festivals and community.";
 
 export function buildSiteJsonLd() {
   const base = getSiteUrl();
