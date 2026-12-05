@@ -10,8 +10,8 @@ export function SiteFooter() {
   const addressLines = charityLegal.registeredOfficeLines.slice(1);
 
   return (
-    <footer className="border-t border-gold/20 bg-deep text-parchment pb-[env(safe-area-inset-bottom,0px)]">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-12 lg:py-14">
+    <footer className="border-t border-gold/20 bg-deep text-parchment">
+      <div className="mx-auto max-w-7xl px-4 pb-4 pt-7 sm:px-6 sm:pb-6 sm:pt-12 lg:pb-8 lg:pt-14">
         <div className="grid gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
           <div className="min-w-0 text-center lg:text-left">
             <p className="font-display text-base font-semibold leading-snug text-parchment sm:text-lg lg:text-xl">
@@ -105,19 +105,23 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-1.5 border-t border-parchment/10 pt-4 text-center text-[0.7rem] text-parchment-muted/85 sm:mt-10 sm:flex-row sm:justify-between sm:gap-2 sm:pt-6 sm:text-left sm:text-xs lg:mt-12">
+        <div className="mt-5 flex flex-col items-center gap-1 border-t border-parchment/10 pt-3 text-center text-[0.7rem] text-parchment-muted/85 sm:mt-8 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-5 sm:text-left sm:text-xs lg:mt-10">
           <p>
             © {year} {site.nameFull}. {footer.rightsReserved}
           </p>
-          <p>
+          <p className="leading-snug sm:text-right">
             <a
-              href="https://arpk.vercel.app/"
+              href={footer.builtByUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-gold/90 underline-offset-4 transition hover:text-parchment hover:underline"
             >
-              Built by Arjun Ramdhan
+              Built by {footer.builtByName}
             </a>
+            <span className="text-parchment-muted">
+              {" "}
+              ({footer.builtByRoles})
+            </span>
           </p>
         </div>
       </div>

@@ -847,6 +847,9 @@ export const footer = {
   officialFacebookLabel: "Official Facebook page",
   rightsReserved: "All rights reserved.",
   facebookUrl: "https://www.facebook.com/CHCSLondon/",
+  builtByName: "Arjun Ramdhan",
+  builtByUrl: "https://arpk.vercel.app/",
+  builtByRoles: "Publicity Officer & Community Engagement Officer",
 } as const;
 
 /**
