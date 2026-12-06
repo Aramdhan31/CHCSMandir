@@ -252,11 +252,6 @@ export function LeadershipFullPage() {
                       : "border-parchment/15 bg-parchment/5"
                   } ${isChief && singleCurrentPandit ? "lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-3xl" : ""}`}
                 >
-                  {isChief ? (
-                    <p className="absolute right-6 top-6 font-display text-[0.6rem] font-semibold uppercase tracking-[0.35em] text-gold">
-                      Pradhān
-                    </p>
-                  ) : null}
                   {"imageSrc" in p && p.imageSrc ? (
                     <div className="mb-7 flex justify-center">
                       <div className="relative h-44 w-44 overflow-hidden rounded-3xl border border-gold/35 bg-parchment/10 shadow-[0_18px_55px_-24px_rgba(0,0,0,0.75)] ring-1 ring-parchment/10">
