@@ -16,17 +16,15 @@ export const seoAlternateNames = [
 
 /**
  * Google title — keep ~50–60 characters so the full name fits in the blue link.
- * (Longer titles get cut; “CHCS Temple” alone is too short for the society name.)
  */
 export const seoTitleDefault = "Caribbean Hindu Cultural Society | Brixton";
 
 /**
- * Meta description Google should show.
- * Keep schedule lines out of early page copy (and use data-nosnippet) so Google does not
- * invent “Wednesdays, 11:00am…” snippets from the body instead of this text.
+ * Meta description — who we are first (not only address / Wednesday hours).
+ * Keep under ~160 characters so the full line can show in Google.
  */
 export const seoDescription =
-  "Caribbean Hindu Cultural Society (CHCS) — Hindu temple at 16 Ostade Road, Brixton, London SW2 2BB. Open to all for worship, festivals and community.";
+  "Caribbean Hindu Cultural Society (CHCS) — the UK’s first Caribbean Hindu organisation. Hindu temple in Brixton, London (16 Ostade Road, SW2 2BB).";
 
 export function buildSiteJsonLd() {
   const base = getSiteUrl();
@@ -45,8 +43,15 @@ export function buildSiteJsonLd() {
         legalName: charityLegal.registeredName,
         alternateName: [...seoAlternateNames],
         url: base,
-        logo: logoUrl,
-        image: [imageUrl, logoUrl],
+        logo: {
+          "@type": "ImageObject",
+          url: `${base}/favicon.png`,
+          contentUrl: logoUrl,
+          width: 256,
+          height: 256,
+          caption: charityLegal.workingName,
+        },
+        image: [imageUrl, `${base}/favicon.png`, logoUrl],
         description: seoDescription,
         email: charityLegal.email,
         telephone: charityLegal.phoneDisplay.replace(/\s+/g, " "),
@@ -82,7 +87,7 @@ export function buildSiteJsonLd() {
         "@type": "WebSite",
         "@id": `${base}/#website`,
         url: base,
-        name: brand.appName,
+        name: charityLegal.workingName,
         alternateName: [...seoAlternateNames],
         description: seoDescription,
         inLanguage: "en-GB",
@@ -97,6 +102,10 @@ export function buildSiteJsonLd() {
         isPartOf: { "@id": `${base}/#website` },
         about: { "@id": `${base}/#organization` },
         description: seoDescription,
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: `${base}/favicon.png`,
+        },
         inLanguage: "en-GB",
       },
     ],

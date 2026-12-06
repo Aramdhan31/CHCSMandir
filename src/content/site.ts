@@ -12,7 +12,7 @@ export const site = {
   nameShort: "CHCS",
   nameFull: "Caribbean Hindu Cultural Society",
   tagline:
-    "A Hindu Temple in Brixton, South London — open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
+    "The UK’s first Caribbean Hindu organisation — a Hindu Temple in Brixton, South London, open to all generations and backgrounds, honouring diverse traditions and cultures while nurturing unity, inclusion, and spiritual growth for all.",
 } as const;
 
 /**
@@ -31,8 +31,8 @@ export const brand = {
 } as const;
 
 export const hero = {
-  /** Visible search cue: CHCS / Temple / Mandir (Google ignores capitalisation). */
-  eyebrow: "CHCS Temple · Brixton Mandir",
+  /** Visible cue under Om — full identity, not the short “CHCS Temple” label. */
+  eyebrow: "Brixton · South London",
   /** Full line for metadata / accessibility; hero displays `titleLines` on two lines. */
   title: "Caribbean Hindu Cultural Society",
   titleLines: ["Caribbean Hindu", "Cultural Society"] as const,

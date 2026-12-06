@@ -63,15 +63,15 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  // Explicit icons so Google can show the Om logo beside the site name (not the blue globe).
+  // Absolute icon URLs — helps Google replace the blue globe with the Om logo after recrawl.
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
-      { url: "/favicon.png", sizes: "256x256", type: "image/png" },
-      { url: "/icon.png", sizes: "256x256", type: "image/png" },
+      { url: `${siteUrl}/favicon.ico`, sizes: "48x48", type: "image/x-icon" },
+      { url: `${siteUrl}/favicon.png`, sizes: "256x256", type: "image/png" },
+      { url: `${siteUrl}/icon.png`, sizes: "256x256", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "512x512", type: "image/png" }],
-    shortcut: "/favicon.ico",
+    apple: [{ url: `${siteUrl}/apple-icon.png`, sizes: "512x512", type: "image/png" }],
+    shortcut: `${siteUrl}/favicon.ico`,
   },
   openGraph: {
     title: seoTitleDefault,
@@ -95,7 +95,8 @@ export const metadata: Metadata = {
       index: true,
       follow: true,
       "max-image-preview": "large",
-      "max-snippet": -1,
+      // Prefer our meta description over long body extracts (e.g. Wednesday hours).
+      "max-snippet": 160,
       "max-video-preview": -1,
     },
   },
