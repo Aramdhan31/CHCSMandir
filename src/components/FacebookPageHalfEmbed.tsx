@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getFacebookPagePluginSrc } from "@/content/site";
+import { ScrollSafeIframe } from "@/components/ScrollSafeIframe";
 
 /**
  * Fills the right-hand half of the Connect section card on large screens.
@@ -33,14 +34,14 @@ export function FacebookPageHalfEmbed() {
       ref={wrapRef}
       className="relative flex w-full min-h-[min(22rem,45vh)] flex-1 flex-col justify-center overflow-hidden rounded-xl border border-earth/15 bg-white shadow-inner lg:min-h-[26rem]"
     >
-      <iframe
+      <ScrollSafeIframe
         title="CHCS London on Facebook"
         src={src}
+        unlockLabel="Click or tap to use the Facebook preview"
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+        className="mx-auto block max-w-full border-0"
         width={w}
         height={h}
-        className="mx-auto block max-w-full border-0"
-        loading="lazy"
-        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
       />
     </div>
   );

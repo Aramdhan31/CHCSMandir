@@ -17,6 +17,7 @@ import { fetchPublishedSupabaseEvents, fetchPublishedRecurringSettings } from "@
 import { isEventEndedLondon, daysAfterEventLondon } from "@/lib/events/londonEventEnd";
 import type { PublishedRecurringSetting } from "@/lib/events/types";
 import { EventPosterCard } from "@/components/EventPosterCard";
+import { ScrollSafeIframe } from "@/components/ScrollSafeIframe";
 
 function resolveRecurringHomeCard(
   computedAutomatic: SiteEventItem,
@@ -305,12 +306,11 @@ export async function EventsSection() {
           </div>
 
           <div className="mt-6 overflow-hidden rounded-xl border border-gold/20 bg-white/60 shadow-sm">
-            <iframe
+            <ScrollSafeIframe
               title={templeCalendar.embedTitle}
               src={embedSrc}
+              unlockLabel="Click or tap to use the calendar"
               className="h-[min(36rem,70vh)] w-full min-h-[20rem] border-0 sm:h-[32rem] lg:h-[36rem]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
         </div>
