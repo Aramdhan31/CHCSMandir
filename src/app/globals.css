@@ -28,9 +28,13 @@ html {
   /* Match footer so overscroll never flashes parchment */
   background-color: var(--deep);
   /*
-    Do NOT set overflow-x on html — with the same on body, Chromium on Windows
-    often breaks mouse-wheel scrolling (scrollbar still works; Safari is fine).
+    Keep document scrolling on `html` in Chrome.
+    Never set overflow-* on `body` — `overflow-x: clip/hidden` there makes Chrome
+    compute overflow-y:auto on body; body then grows with content and cannot scroll,
+    so the page feels stuck (Safari often still works).
   */
+  overflow-x: hidden;
+  overflow-y: auto;
   /*
     Sticky header + logo — pad enough so #visit / #events sit below the bar.
     Phones/tablets use the hamburger (shorter bar); lg+ has the full link row.
@@ -60,9 +64,9 @@ body {
   @apply text-ink font-body antialiased;
   /* Deep base — no parchment/white strip under the footer */
   background-color: var(--deep);
-  /* Clip horizontal spill only on body — keeps mouse-wheel vertical scroll working on Windows */
-  overflow-x: clip;
   max-width: 100%;
+  /* overflow must stay visible so Chrome scrolls the document via `html` */
+  overflow: visible;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
@@ -70,6 +74,7 @@ body {
 /* Avoid accidental horizontal scroll from long unbroken strings / embeds */
 main {
   min-width: 0;
+  max-width: 100%;
   background-color: var(--parchment);
 }
 
