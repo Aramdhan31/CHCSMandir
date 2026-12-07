@@ -119,9 +119,12 @@ export function HeroSection() {
                   : "object-cover object-center";
               const letterbox = imageClass.includes("contain");
               return (
-                <figure key={photo.src} className="m-0">
+                <figure
+                  key={photo.src}
+                  className="m-0 flex w-full flex-col overflow-hidden rounded-2xl border border-gold/30 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10"
+                >
                   <div
-                    className={`relative max-h-[52vh] overflow-hidden rounded-2xl border border-gold/30 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] ring-1 ring-parchment/10 lg:max-h-[22rem] xl:max-h-[24rem] ${frameClass} ${letterbox ? "bg-deep/40" : ""}`}
+                    className={`relative w-full max-h-[52vh] overflow-hidden lg:max-h-[22rem] xl:max-h-[24rem] ${frameClass} ${letterbox ? "bg-deep/40" : ""}`}
                   >
                     <Image
                       src={photo.src}
@@ -138,7 +141,7 @@ export function HeroSection() {
                       />
                     ) : null}
                   </div>
-                  <figcaption className="mt-2 text-center text-xs font-medium text-gold/85 sm:text-sm">
+                  <figcaption className="border-t border-gold/20 bg-deep/55 px-3 py-2.5 text-center text-xs font-medium text-gold/90 sm:text-sm">
                     {photo.label}
                   </figcaption>
                 </figure>
