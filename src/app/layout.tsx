@@ -122,13 +122,12 @@ export default function RootLayout({
       <head>
         <meta name="format-detection" content="telephone=no" />
         <SiteJsonLd />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-M7MGZCWL" />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M7MGZCWL" />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'GTM-M7MGZCWL');`,
+gtag('js', new Date());`,
           }}
         />
       </head>
