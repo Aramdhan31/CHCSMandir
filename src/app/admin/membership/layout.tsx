@@ -14,8 +14,9 @@ export default function AdminMembershipsLayout({
       title="Yearly memberships"
       maxWidthClass="max-w-6xl"
       nav={[
-        { href: "/admin/memberships", label: "Members" },
-        { href: "/admin/memberships/online", label: "Online" },
+        { href: "/admin/membership", label: "Members" },
+        { href: "/admin/membership/online", label: "Online" },
+        { href: "/admin/events", label: "Events" },
         { href: "/admin", label: "Home" },
         { href: "/admin/logout", label: "Log out" },
         { href: "/", label: "Site" },

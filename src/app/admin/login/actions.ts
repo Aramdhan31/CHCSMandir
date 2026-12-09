@@ -61,18 +61,21 @@ function resolvePins(): {
 
 function safeNextPath(raw: string): string {
   const t = raw.trim();
-  if (!t.startsWith("/") || t.startsWith("//")) return "/admin/events";
-  if (!t.startsWith("/admin")) return "/admin/events";
-  if (t === "/admin" || t === "/admin/") return "/admin/events";
+  if (!t.startsWith("/") || t.startsWith("//")) return "/admin";
+  if (!t.startsWith("/admin")) return "/admin";
+  if (t === "/admin" || t === "/admin/") return "/admin";
   if (t.startsWith("/admin/events")) return t;
-  if (t.startsWith("/admin/memberships")) return t;
-  return "/admin/events";
+  if (t === "/admin/memberships" || t.startsWith("/admin/memberships/")) {
+    return `/admin/membership${t.slice("/admin/memberships".length)}`;
+  }
+  if (t.startsWith("/admin/membership")) return t;
+  return "/admin";
 }
 
 function postLoginRedirect(next: string, hasEvents: boolean, hasMemberships: boolean): string {
   const n = safeNextPath(next);
   if (n.startsWith("/admin/events") && !hasEvents) return "/admin";
-  if (n.startsWith("/admin/memberships") && !hasMemberships) return "/admin";
+  if (n.startsWith("/admin/membership") && !hasMemberships) return "/admin";
   return n;
 }
 
@@ -98,7 +101,8 @@ export async function loginUnifiedAdmin(
   }
   if (p.events && pin === p.events) {
     jar.set(EVENTS_ADMIN_COOKIE, EVENTS_COOKIE_OK, opts);
-    redirect(postLoginRedirect(next, true, false));
+    jar.set(MEMBERSHIPS_ADMIN_COOKIE, MEMBERSHIP_COOKIE_EDIT, opts);
+    redirect(postLoginRedirect(next, true, true));
   }
   if (p.memEdit && pin === p.memEdit) {
     // One committee edit PIN: unlock events + memberships (same as CHCS_ADMIN_PIN for access scope).

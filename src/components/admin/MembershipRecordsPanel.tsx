@@ -12,7 +12,7 @@ import {
   listMembershipPaymentsAllAction,
   upsertMembershipPaymentAction,
   updateMembershipMemberAction,
-} from "@/app/admin/memberships/membershipDataActions";
+} from "@/app/admin/membership/membershipDataActions";
 import { parseMembershipCsv, recordsToCsv } from "@/lib/memberships/csv";
 import {
   ledgerToFlatRecords,

@@ -1,3 +1,5 @@
+import { EVENTS_ADMIN_COOKIE, isEventsAdmin } from "@/lib/events/adminCookie";
+
 /** HttpOnly session for membership admin routes (set after PIN check). Value = role. */
 export const MEMBERSHIPS_ADMIN_COOKIE = "chcs_memberships_admin";
 
@@ -17,4 +19,17 @@ export function parseMembershipsRole(
     return "edit";
   }
   return null;
+}
+
+type CookieGetter = {
+  get(name: string): { value?: string } | undefined;
+};
+
+/**
+ * Committee sign-in for events is enough to open membership.
+ * A membership view-only cookie stays view-only when there is no events session.
+ */
+export function membershipAdminRole(cookies: CookieGetter): MembershipsAdminRole | null {
+  if (isEventsAdmin(cookies.get(EVENTS_ADMIN_COOKIE)?.value)) return "edit";
+  return parseMembershipsRole(cookies.get(MEMBERSHIPS_ADMIN_COOKIE)?.value);
 }

@@ -7,10 +7,10 @@ type Props = {
 export default async function MembershipsLoginRedirectPage({ searchParams }: Props) {
   const sp = await searchParams;
   const raw = sp.next?.trim();
-  const candidate = raw && raw.startsWith("/") ? raw : "/admin/memberships";
+  const candidate = raw && raw.startsWith("/") ? raw : "/admin/membership";
   const safe =
     candidate.startsWith("/admin") && !candidate.startsWith("//")
       ? candidate
-      : "/admin/memberships";
+      : "/admin/membership";
   redirect(`/admin/login?next=${encodeURIComponent(safe)}`);
 }

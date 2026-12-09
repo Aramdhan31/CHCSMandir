@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
         .map((s) => s.trim())
         .filter(Boolean)
     : [],
+  async redirects() {
+    return [
+      { source: "/admin/memberships", destination: "/admin/membership", permanent: false },
+      { source: "/admin/memberships/:path*", destination: "/admin/membership/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [
       // Discourage Google Images for non-JPG assets. Leave `.jpg` / `.jpeg` alone so

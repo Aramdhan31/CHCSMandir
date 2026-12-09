@@ -7,8 +7,8 @@ function pinHelperLine(nextPath: string): string {
   if (nextPath.startsWith("/admin/events")) {
     return "Use the events PIN you were given (you will return to Events admin).";
   }
-  if (nextPath.startsWith("/admin/memberships")) {
-    return "Use the memberships PIN you were given (you will return to Memberships admin).";
+  if (nextPath.startsWith("/admin/membership")) {
+    return "Use the committee PIN you were given (you will return to Membership).";
   }
   return "Use the committee PIN you were given.";
 }

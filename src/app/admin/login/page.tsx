@@ -9,19 +9,22 @@ type Props = {
 };
 
 function safeNextFromSearch(raw: string | undefined): string {
-  if (!raw) return "/admin/events";
+  if (!raw) return "/admin";
   const t = raw.trim();
-  if (!t.startsWith("/") || t.startsWith("//")) return "/admin/events";
-  if (!t.startsWith("/admin")) return "/admin/events";
-  if (t === "/admin" || t === "/admin/") return "/admin/events";
+  if (!t.startsWith("/") || t.startsWith("//")) return "/admin";
+  if (!t.startsWith("/admin")) return "/admin";
+  if (t === "/admin" || t === "/admin/") return "/admin";
   if (t.startsWith("/admin/events")) return t;
-  if (t.startsWith("/admin/memberships")) return t;
-  return "/admin/events";
+  if (t === "/admin/memberships" || t.startsWith("/admin/memberships/")) {
+    return `/admin/membership${t.slice("/admin/memberships".length)}`;
+  }
+  if (t.startsWith("/admin/membership")) return t;
+  return "/admin";
 }
 
 function signInHeading(nextPath: string): string {
   if (nextPath.startsWith("/admin/events")) return "Sign in to Events";
-  if (nextPath.startsWith("/admin/memberships")) return "Sign in to Memberships";
+  if (nextPath.startsWith("/admin/membership")) return "Sign in to Membership";
   return "Sign in";
 }
 
@@ -35,20 +38,19 @@ function signInIntro(nextPath: string): ReactNode {
       </>
     );
   }
-  if (nextPath.startsWith("/admin/memberships")) {
+  if (nextPath.startsWith("/admin/membership")) {
     return (
       <>
         For <strong className="text-deep">committee use only</strong>. Enter the PIN you were given
-        for <strong className="text-deep">memberships</strong>, then you will return to the
-        membership admin area.
+        for <strong className="text-deep">membership</strong>, then you will return to the
+        membership page.
       </>
     );
   }
   return (
     <>
-      For <strong className="text-deep">committee use only</strong>. Enter the PIN you were given,
-      then you will be taken to the Events admin to add or change what visitors see on the main
-      site.
+      For <strong className="text-deep">committee use only</strong>. Enter the PIN you were given.
+      You can then open Events or Membership.
     </>
   );
 }
@@ -58,8 +60,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const nextPath = safeNextFromSearch(sp.next);
   const segment = nextPath.startsWith("/admin/events")
     ? "Events"
-    : nextPath.startsWith("/admin/memberships")
-      ? "Memberships"
+    : nextPath.startsWith("/admin/membership")
+      ? "Membership"
       : "Committee";
   return {
     title: `${site.nameShort} — ${segment} sign-in`,

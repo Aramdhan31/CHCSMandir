@@ -5,7 +5,7 @@ import {
   deleteOnlinePaymentIntentAction,
   listOnlinePaymentIntentsAction,
   type OnlinePaymentIntent,
-} from "@/app/admin/memberships/onlinePaymentIntentsActions";
+} from "@/app/admin/membership/onlinePaymentIntentsActions";
 import { formatAdminDateTimeParts } from "@/lib/admin/formatAdminDate";
 
 function matchesQuery(row: OnlinePaymentIntent, qRaw: string): boolean {

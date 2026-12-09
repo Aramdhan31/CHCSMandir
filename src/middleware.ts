@@ -4,15 +4,16 @@ import { canManageEventsAdmin } from "@/lib/admin/eventsAccess";
 import { EVENTS_ADMIN_COOKIE, isEventsAdmin } from "@/lib/events/adminCookie";
 import {
   MEMBERSHIPS_ADMIN_COOKIE,
+  membershipAdminRole,
   parseMembershipsRole,
 } from "@/lib/memberships/adminCookie";
 
 function isPublicAdminPath(pathname: string) {
   if (pathname === "/admin/login") return true;
   if (pathname === "/admin/logout") return true;
-  if (pathname === "/admin/memberships/login") return true;
+  if (pathname === "/admin/membership/login") return true;
   if (pathname === "/admin/events/logout") return true;
-  if (pathname === "/admin/memberships/logout") return true;
+  if (pathname === "/admin/membership/logout") return true;
   return false;
 }
 
@@ -27,6 +28,10 @@ export function middleware(request: NextRequest) {
   if (!pathname.startsWith("/admin")) {
     return NextResponse.next();
   }
+
+  // Server actions must not be answered with a redirect. The browser follows the
+  // redirect, receives a normal page, and shows "An unexpected response was received from the server."
+  const isServerAction = request.headers.has("next-action");
 
   /** Old URL; events auth is only via `/admin/login`. */
   if (pathname === "/admin/events/login") {
@@ -47,6 +52,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/admin/memberships" || pathname.startsWith("/admin/memberships/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/admin/membership${pathname.slice("/admin/memberships".length)}`;
+    if (isServerAction) return NextResponse.rewrite(url);
+    return NextResponse.redirect(url);
+  }
+
+  if (isServerAction) return NextResponse.next();
+
   const eventsAuthed = isEventsAdmin(request.cookies.get(EVENTS_ADMIN_COOKIE)?.value);
   const memRole = parseMembershipsRole(request.cookies.get(MEMBERSHIPS_ADMIN_COOKIE)?.value);
   const memAuthed = Boolean(memRole);
@@ -61,8 +75,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl(request, pathname));
   }
 
-  if (pathname.startsWith("/admin/memberships")) {
-    if (memAuthed) return NextResponse.next();
+  if (pathname.startsWith("/admin/membership")) {
+    if (membershipAdminRole(request.cookies)) return NextResponse.next();
     return NextResponse.redirect(loginUrl(request, pathname));
   }
 

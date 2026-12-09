@@ -13,6 +13,7 @@ export default function AdminEventsLayout({
     <AdminChrome
       title="Events"
       nav={[
+        { href: "/admin/membership", label: "Membership" },
         { href: "/admin", label: "Home" },
         { href: "/admin/logout", label: "Log out" },
         { href: "/", label: "Site" },

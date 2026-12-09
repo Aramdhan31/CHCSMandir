@@ -1,16 +1,12 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { OnlinePaymentIntentsPanel } from "@/components/admin/OnlinePaymentIntentsPanel";
-import {
-  MEMBERSHIPS_ADMIN_COOKIE,
-  parseMembershipsRole,
-} from "@/lib/memberships/adminCookie";
+import { membershipAdminRole } from "@/lib/memberships/adminCookie";
 import { supabaseServiceConfigured } from "@/lib/supabase/service";
 
 export default async function OnlineMembershipsAdminPage() {
   const jar = await cookies();
-  const raw = jar.get(MEMBERSHIPS_ADMIN_COOKIE)?.value;
-  const role = parseMembershipsRole(raw);
+  const role = membershipAdminRole(jar);
   const signedIn = Boolean(role);
   const canEdit = role === "edit";
   const persistToSupabase = supabaseServiceConfigured();
@@ -23,7 +19,7 @@ export default async function OnlineMembershipsAdminPage() {
           Please sign in to memberships admin to view online submissions.
         </p>
         <Link
-          href="/admin/memberships/login"
+          href="/admin/membership/login"
           className="mt-4 inline-flex rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep"
         >
           Sign in

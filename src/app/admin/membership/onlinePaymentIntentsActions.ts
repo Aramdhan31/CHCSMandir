@@ -2,10 +2,7 @@
 
 import { cookies } from "next/headers";
 import { getSupabaseServiceRole } from "@/lib/supabase/service";
-import {
-  MEMBERSHIPS_ADMIN_COOKIE,
-  parseMembershipsRole,
-} from "@/lib/memberships/adminCookie";
+import { membershipAdminRole } from "@/lib/memberships/adminCookie";
 
 const TABLE = "membership_payment_intents";
 
@@ -27,13 +24,13 @@ export type OnlinePaymentIntent = {
 
 async function assertMembershipRead() {
   const jar = await cookies();
-  const role = parseMembershipsRole(jar.get(MEMBERSHIPS_ADMIN_COOKIE)?.value);
+  const role = membershipAdminRole(jar);
   if (!role) throw new Error("Not signed in to memberships admin.");
 }
 
 async function assertMembershipEdit() {
   const jar = await cookies();
-  const role = parseMembershipsRole(jar.get(MEMBERSHIPS_ADMIN_COOKIE)?.value);
+  const role = membershipAdminRole(jar);
   if (role !== "edit") throw new Error("View-only session cannot change records.");
 }
 
