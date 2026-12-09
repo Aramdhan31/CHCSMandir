@@ -63,8 +63,12 @@ export function OnlinePaymentIntentsPanel({ canEdit }: { canEdit: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      const data = await listOnlinePaymentIntentsAction();
-      setRows(data);
+      const loaded = await listOnlinePaymentIntentsAction();
+      if (!loaded.ok) {
+        setError(loaded.message);
+        return;
+      }
+      setRows(loaded.rows);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load online submissions.");
     } finally {

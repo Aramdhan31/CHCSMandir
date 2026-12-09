@@ -22,12 +22,6 @@ export type OnlinePaymentIntent = {
   sumupUrl: string | null;
 };
 
-async function assertMembershipRead() {
-  const jar = await cookies();
-  const role = membershipAdminRole(jar);
-  if (!role) throw new Error("Not signed in to memberships admin.");
-}
-
 async function assertMembershipEdit() {
   const jar = await cookies();
   const role = membershipAdminRole(jar);
@@ -75,21 +69,37 @@ function rowToIntent(r: IntentRow): OnlinePaymentIntent {
   };
 }
 
-export async function listOnlinePaymentIntentsAction(): Promise<OnlinePaymentIntent[]> {
-  await assertMembershipRead();
-  const sb = getSupabaseServiceRole();
-  if (!sb) return [];
-
-  const { data, error } = await sb
-    .from(TABLE)
-    .select(
-      "id,created_at,full_name,nickname,email,phone,kind,amount_gbp,donation_amount_gbp,membership_year,message,user_agent,sumup_url",
-    )
-    .order("created_at", { ascending: false })
-    .limit(1000);
-
-  if (error) throw new Error(error.message);
-  return ((data as IntentRow[] | null) ?? []).map(rowToIntent);
+export async function listOnlinePaymentIntentsAction(): Promise<
+  | { ok: true; rows: OnlinePaymentIntent[] }
+  | { ok: false; message: string }
+> {
+  try {
+    const jar = await cookies();
+    if (!membershipAdminRole(jar)) {
+      return {
+        ok: false,
+        message: "The sign-in did not reach the online list. Log out, then sign in again.",
+      };
+    }
+    const sb = getSupabaseServiceRole();
+    if (!sb) {
+      return { ok: false, message: "Supabase is not configured on the server." };
+    }
+    const { data, error } = await sb
+      .from(TABLE)
+      .select(
+        "id,created_at,full_name,nickname,email,phone,kind,amount_gbp,donation_amount_gbp,membership_year,message,user_agent,sumup_url",
+      )
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) return { ok: false, message: error.message };
+    return { ok: true, rows: ((data as IntentRow[] | null) ?? []).map(rowToIntent) };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Could not load online submissions.",
+    };
+  }
 }
 
 export async function deleteOnlinePaymentIntentAction(id: string): Promise<void> {

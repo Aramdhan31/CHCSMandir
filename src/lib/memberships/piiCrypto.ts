@@ -38,7 +38,8 @@ export function encryptPiiField(plain: string): string {
 }
 
 /** Decrypt value from DB; returns input unchanged if not wrapped (legacy plaintext rows). */
-export function decryptPiiField(stored: string): string {
+export function decryptPiiField(stored: string | null | undefined): string {
+  if (!stored) return "";
   if (!stored.startsWith(PREFIX)) return stored;
   const key = loadKey();
   const buf = Buffer.from(stored.slice(PREFIX.length), "base64");

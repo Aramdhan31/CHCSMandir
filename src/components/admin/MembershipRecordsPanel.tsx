@@ -8,10 +8,10 @@ import {
   deleteMembershipPaymentAction,
   importMembershipFlatRowsAction,
   listMembershipFlatExportAction,
-  listMembershipMembersAction,
-  listMembershipPaymentsAllAction,
+  loadMembershipLedgerAction,
   upsertMembershipPaymentAction,
   updateMembershipMemberAction,
+  type WebsiteMembershipSubmission,
 } from "@/app/admin/membership/membershipDataActions";
 import { parseMembershipCsv, recordsToCsv } from "@/lib/memberships/csv";
 import {
@@ -64,6 +64,21 @@ function membershipYearChoices() {
   const out: number[] = [];
   for (let y = current + 1; y >= 2007; y -= 1) out.push(y);
   return out;
+}
+
+function paymentStatusLabel(status: string) {
+  if (status === "paid") return "Paid online";
+  if (status === "link_only") return "Sent to the payment page";
+  if (status === "pending") return "Payment not finished";
+  if (status === "failed") return "Payment failed";
+  if (status === "expired") return "Payment link expired";
+  return "Website form";
+}
+
+function submissionMatchesQuery(s: WebsiteMembershipSubmission, qRaw: string): boolean {
+  const trimmed = qRaw.trim().toLowerCase();
+  if (!trimmed) return true;
+  return [s.fullName, s.nickname ?? "", s.email ?? "", s.phone ?? ""].join(" ").toLowerCase().includes(trimmed);
 }
 
 function memberMatchesQuery(m: MemberProfile, qRaw: string): boolean {
@@ -130,6 +145,7 @@ export function MembershipRecordsPanel({
 }) {
   const [members, setMembers] = useState<MemberProfile[]>([]);
   const [payments, setPayments] = useState<MembershipPayment[]>([]);
+  const [submissions, setSubmissions] = useState<WebsiteMembershipSubmission[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -168,16 +184,19 @@ export function MembershipRecordsPanel({
     setRemoteError(null);
     try {
       if (persistToSupabase) {
-        const [m, p] = await Promise.all([
-          listMembershipMembersAction(),
-          listMembershipPaymentsAllAction(),
-        ]);
-        setMembers(m);
-        setPayments(p);
+        const loaded = await loadMembershipLedgerAction();
+        if (!loaded.ok) {
+          setRemoteError(loaded.message);
+          return;
+        }
+        setMembers(loaded.members);
+        setPayments(loaded.payments);
+        setSubmissions(loaded.submissions);
       } else {
         const L = loadMembershipLedger();
         setMembers(L.members);
         setPayments(L.payments);
+        setSubmissions([]);
       }
     } catch (e) {
       setRemoteError(e instanceof Error ? e.message : "Could not load data.");
@@ -221,6 +240,10 @@ export function MembershipRecordsPanel({
   const filteredMembers = useMemo(() => {
     return members.filter((m) => memberMatchesQuery(m, search));
   }, [members, search]);
+
+  const filteredSubmissions = useMemo(() => {
+    return submissions.filter((s) => submissionMatchesQuery(s, search));
+  }, [submissions, search]);
 
   const parseMoney = (raw: string, fallback: number) => {
     const t = raw.trim();
@@ -688,7 +711,8 @@ export function MembershipRecordsPanel({
       <section className={panelClass}>
         <h2 className="font-display text-2xl font-bold text-deep">Members</h2>
         <p className="mt-2 text-base text-earth">
-          Sorted A–Z by surname. Tap a name to open their details and payments.
+          Sorted A–Z by surname. Tap a saved member to open their details and payments. People who
+          used the website form are listed here too.
         </p>
 
         <div className="mt-5" role="search">
@@ -706,10 +730,13 @@ export function MembershipRecordsPanel({
         </div>
 
         <ul className="mt-5 divide-y divide-earth/10 rounded-xl border border-earth/15">
-          {filteredMembers.length === 0 ? (
-            <li className="px-4 py-8 text-center text-earth">No members match.</li>
+          {filteredMembers.length === 0 && filteredSubmissions.length === 0 ? (
+            <li className="px-4 py-8 text-center text-earth">
+              {search.trim() ? "No members match." : "No members saved yet."}
+            </li>
           ) : (
-            filteredMembers.map((m) => {
+            <>
+            {filteredMembers.map((m) => {
               const active = selectedId === m.id;
               return (
                 <li key={m.id}>
@@ -735,7 +762,28 @@ export function MembershipRecordsPanel({
                   </button>
                 </li>
               );
-            })
+            })}
+            {filteredSubmissions.map((s) => (
+              <li key={s.id} className="px-4 py-4">
+                <p className="text-sm font-bold uppercase tracking-wide text-gold-dim">Website form</p>
+                <p className="truncate font-display text-xl font-semibold text-deep">
+                  {displaySurname(surnameFromFullName(s.fullName)) || "—"}
+                </p>
+                <p className="truncate text-base text-earth">
+                  {s.nickname ? `${s.fullName} (${s.nickname})` : s.fullName}
+                </p>
+                <p className="mt-2 break-words text-base text-earth/80">
+                  {paymentStatusLabel(s.paymentStatus)}
+                  {s.membershipYear ? ` · ${s.membershipYear}` : ""}
+                </p>
+                {s.email || s.phone ? (
+                  <p className="mt-1 break-words text-base text-earth/80">
+                    {[s.email, s.phone].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+            </>
           )}
         </ul>
       </section>

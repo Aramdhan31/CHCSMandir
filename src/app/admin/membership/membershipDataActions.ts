@@ -14,6 +14,51 @@ import { getSupabaseServiceRole } from "@/lib/supabase/service";
 
 const MEMBERS = "membership_members";
 const PAYMENTS = "membership_records";
+const INTENTS = "membership_payment_intents";
+
+export type WebsiteMembershipSubmission = {
+  id: string;
+  fullName: string;
+  nickname: string | null;
+  email: string | null;
+  phone: string | null;
+  kind: "membership" | "donation" | "membership_donation";
+  membershipYear: number | null;
+  paymentStatus: string;
+  createdAt: string;
+};
+
+type IntentListRow = {
+  id: string;
+  full_name: string;
+  nickname: string | null;
+  email: string | null;
+  phone: string | null;
+  kind: string;
+  membership_year: number | null;
+  payment_status: string | null;
+  created_at: string;
+};
+
+function rowToSubmission(row: IntentListRow): WebsiteMembershipSubmission {
+  const kind: WebsiteMembershipSubmission["kind"] =
+    row.kind === "donation"
+      ? "donation"
+      : row.kind === "membership_donation"
+        ? "membership_donation"
+        : "membership";
+  return {
+    id: row.id,
+    fullName: row.full_name,
+    nickname: row.nickname?.trim() ? row.nickname : null,
+    email: row.email,
+    phone: row.phone,
+    kind,
+    membershipYear: typeof row.membership_year === "number" ? row.membership_year : null,
+    paymentStatus: row.payment_status ?? "pending",
+    createdAt: row.created_at,
+  };
+}
 
 type MemberRow = {
   id: string;
@@ -106,6 +151,72 @@ function rowToPayment(row: PaymentRow): MembershipPayment {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+export async function loadMembershipLedgerAction(): Promise<
+  | {
+      ok: true;
+      members: MemberProfile[];
+      payments: MembershipPayment[];
+      submissions: WebsiteMembershipSubmission[];
+    }
+  | { ok: false; message: string }
+> {
+  try {
+    const jar = await cookies();
+    if (!membershipAdminRole(jar)) {
+      return {
+        ok: false,
+        message: "The sign-in did not reach the membership list. Log out, then sign in again.",
+      };
+    }
+    const sb = getSupabaseServiceRole();
+    if (!sb) {
+      return { ok: false, message: "Supabase is not configured on the server." };
+    }
+    const [membersResult, paymentsResult, submissionsResult] = await Promise.all([
+      sb
+        .from(MEMBERS)
+        .select(
+          "id,full_name,surname,address_line1,address_line2,city,postcode,email,phone,notes,created_at,updated_at",
+        )
+        .order("surname", { ascending: true })
+        .order("full_name", { ascending: true }),
+      sb
+        .from(PAYMENTS)
+        .select(
+          "id,member_id,paid_on,membership_year,member_entry_kind,payment_method,membership_amount_gbp,donation_amount_gbp,notes,created_at,updated_at",
+        )
+        .order("paid_on", { ascending: false }),
+      sb
+        .from(INTENTS)
+        .select(
+          "id,full_name,nickname,email,phone,kind,membership_year,payment_status,created_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(1000),
+    ]);
+    if (membersResult.error) {
+      return { ok: false, message: membersResult.error.message };
+    }
+    if (paymentsResult.error) {
+      return { ok: false, message: paymentsResult.error.message };
+    }
+    if (submissionsResult.error) {
+      return { ok: false, message: submissionsResult.error.message };
+    }
+    return {
+      ok: true,
+      members: ((membersResult.data as MemberRow[] | null) ?? []).map(rowToMember),
+      payments: ((paymentsResult.data as PaymentRow[] | null) ?? []).map(rowToPayment),
+      submissions: ((submissionsResult.data as IntentListRow[] | null) ?? []).map(rowToSubmission),
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Could not load memberships.",
+    };
+  }
 }
 
 export async function listMembershipMembersAction(): Promise<MemberProfile[]> {
