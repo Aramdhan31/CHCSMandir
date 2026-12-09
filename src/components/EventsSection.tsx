@@ -9,6 +9,8 @@ import {
   getNextBhajanSatsangEvent,
   getTempleCalendarEmbedSrc,
   getTempleCalendarIcalUrl,
+  getTempleCalendarOpenUrl,
+  getTempleCalendarSubscribeUrl,
   getTempleCalendarWebcalUrl,
   templeCalendar,
   recurringEventTitles,
@@ -169,7 +171,8 @@ export async function EventsSection() {
           {/* data-nosnippet: keep weekly hours out of Google search result text */}
           <p className="mt-2 text-base text-earth/90" data-nosnippet>
             <span className="font-semibold text-deep">Wednesday Lunch Club</span>: Wednesdays, 11:00am
-            – 2:00pm.
+            – 2:00pm. Next session: Wednesday 16th December 2026. The club opens back on Wednesday
+            3rd February 2027.
           </p>
           {hasAnyEvents ? (
             <p className="mt-4 max-w-3xl rounded-xl border border-gold/20 bg-parchment-muted/50 px-4 py-3 text-sm leading-relaxed text-earth sm:text-base">
@@ -272,7 +275,7 @@ export async function EventsSection() {
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a
-              href={templeCalendar.openUrl}
+              href={getTempleCalendarOpenUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center rounded-full bg-gold px-5 py-3 text-sm font-semibold text-deep shadow-sm transition hover:bg-saffron sm:w-auto sm:py-2.5"
@@ -280,7 +283,7 @@ export async function EventsSection() {
               {templeCalendar.openLabel}
             </a>
             <a
-              href={templeCalendar.subscribeUrl}
+              href={getTempleCalendarSubscribeUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center rounded-full border-2 border-gold/50 bg-white/80 px-5 py-3 text-sm font-semibold text-gold-dim transition hover:border-gold hover:bg-white hover:text-deep sm:w-auto sm:py-2.5"

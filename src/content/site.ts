@@ -390,17 +390,40 @@ export const events = {
   items: [] as readonly SiteEventItem[],
 } as const;
 
-const TEMPLE_CALENDAR_ID =
+const TEMPLE_CALENDAR_SWITCH_LONDON_YMD = 20270101;
+
+const TEMPLE_CALENDAR_ID_UNTIL_2027 =
   "688493520a99bf5168987b9398726f53c8d3b0ede4b0f60bb4663474e234c76b@group.calendar.google.com";
+const TEMPLE_CALENDAR_ID_FROM_2027 =
+  "c_0e31ef7c637a2233c22722fa5de0aea3ef952648fb74babcab9216de547a3346@group.calendar.google.com";
+
+const TEMPLE_CALENDAR_OPEN_URL_UNTIL_2027 =
+  "https://calendar.google.com/calendar/u/0?cid=Njg4NDkzNTIwYTk5YmY1MTY4OTg3YjkzOTg3MjZmNTNjOGQzYjBlZGU0YjBmNjBiYjQ2NjM0NzRlMjM0Yzc2YkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t";
+const TEMPLE_CALENDAR_OPEN_URL_FROM_2027 =
+  "https://calendar.google.com/calendar/u/0?cid=Y18wZTMxZWY3YzYzN2EyMjMzYzIyNzIyZmE1ZGUwYWVhM2VmOTUyNjQ4ZmI3NGJhYmNhYjkyMTZkZTU0N2EzMzQ2QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20";
+
+/** Calendar id for the London day. The 2027 calendar starts on 1 January 2027. */
+export function getTempleCalendarId(now = new Date()): string {
+  return londonDateKey(now) >= TEMPLE_CALENDAR_SWITCH_LONDON_YMD
+    ? TEMPLE_CALENDAR_ID_FROM_2027
+    : TEMPLE_CALENDAR_ID_UNTIL_2027;
+}
+
+/** Opens this calendar in Google Calendar. */
+export function getTempleCalendarOpenUrl(now = new Date()): string {
+  return londonDateKey(now) >= TEMPLE_CALENDAR_SWITCH_LONDON_YMD
+    ? TEMPLE_CALENDAR_OPEN_URL_FROM_2027
+    : TEMPLE_CALENDAR_OPEN_URL_UNTIL_2027;
+}
+
+/** Add this calendar inside Google Calendar (account sign-in may be required). */
+export function getTempleCalendarSubscribeUrl(now = new Date()): string {
+  const id = encodeURIComponent(getTempleCalendarId(now));
+  return `https://calendar.google.com/calendar/render?cid=${id}`;
+}
 
 /** Shared CHCS Temple calendar (hosted on Google; usable from Google, Apple, Outlook, etc.) */
 export const templeCalendar = {
-  /** Opens in Google Calendar (browse on web or app) */
-  openUrl:
-    "https://calendar.google.com/calendar/u/0?cid=Njg4NDkzNTIwYTk5YmY1MTY4OTg3YjkzOTg3MjZmNTNjOGQzYjBlZGU0YjBmNjBiYjQ2NjM0NzRlMjM0Yzc2YkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t",
-  /** Add this calendar inside Google Calendar (account sign-in may be required). */
-  subscribeUrl:
-    "https://calendar.google.com/calendar/render?cid=688493520a99bf5168987b9398726f53c8d3b0ede4b0f60bb4663474e234c76b%40group.calendar.google.com",
   embedTitle: "CHCS — the Temple's Google calendar",
   openLabel: "Open in Google Calendar",
   subscribeGoogleLabel: "Add with Google Calendar",
@@ -419,19 +442,19 @@ export function getTempleCalendarEmbedSrc(): string {
     process.env.NEXT_PUBLIC_TEMPLE_CALENDAR_EMBED_SRC?.trim() ??
     process.env.NEXT_PUBLIC_MANDIR_CALENDAR_EMBED_SRC?.trim();
   if (raw?.startsWith("https://")) return raw;
-  const src = encodeURIComponent(TEMPLE_CALENDAR_ID);
+  const src = encodeURIComponent(getTempleCalendarId());
   return `https://calendar.google.com/calendar/embed?height=600&wkst=1&bgcolor=%23faf6ef&ctz=Europe%2FLondon&src=${src}&mode=MONTH&color=%23C62828`;
 }
 
 /** Public iCal (.ics) URL for the same Temple calendar — paste into Outlook “Internet calendar”, Apple “New calendar subscription”, etc. */
-export function getTempleCalendarIcalUrl(): string {
-  const id = encodeURIComponent(TEMPLE_CALENDAR_ID);
+export function getTempleCalendarIcalUrl(now = new Date()): string {
+  const id = encodeURIComponent(getTempleCalendarId(now));
   return `https://calendar.google.com/calendar/ical/${id}/public/basic.ics`;
 }
 
 /** Same feed as `webcal://` — often opens the default calendar app to subscribe (try on iPhone/Mac). */
-export function getTempleCalendarWebcalUrl(): string {
-  const id = encodeURIComponent(TEMPLE_CALENDAR_ID);
+export function getTempleCalendarWebcalUrl(now = new Date()): string {
+  const id = encodeURIComponent(getTempleCalendarId(now));
   return `webcal://calendar.google.com/calendar/ical/${id}/public/basic.ics`;
 }
 
@@ -669,6 +692,7 @@ export const communityProgrammes = {
       detail: "Every Wednesday, 11:00am – 2:00pm.",
       /** Extra lines under the short detail (home Community programmes section). */
       body: [
+        "Next session: Wednesday 16th December 2026. The club opens back on Wednesday 3rd February 2027.",
         "Everyone is welcome — singing and music, discussions and lectures, and time with friends.",
         "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£5 per person). Donations are always welcome — see Membership & donations.",
       ],
