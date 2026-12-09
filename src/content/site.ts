@@ -670,11 +670,11 @@ export const communityProgrammes = {
       /** Extra lines under the short detail (home Community programmes section). */
       body: [
         "Everyone is welcome — singing and music, discussions and lectures, and time with friends.",
-        "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£4 per person). Donations are always welcome — see Membership & donations.",
+        "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£5 per person). Donations are always welcome — see Membership & donations.",
       ],
       imageSrc: "/wednesday-club.jpg",
       imageAlt:
-        "Wednesday Club for Seniors flyer — every Wednesday 11am–2pm at 16 Ostade Road, with tea, biscuits and a £4 vegetarian meal",
+        "Wednesday Club for Seniors flyer — every Wednesday 11am–2pm at 16 Ostade Road, with tea, biscuits and a £5 vegetarian meal",
     },
     {
       title: "School visits",
