@@ -775,6 +775,7 @@ export const visit = {
    */
   membershipParagraphs: [
     "Join us in supporting the Temple with a yearly membership of just £{fee}. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
+    "The membership fee will change to £20 per person from 1st January 2027.",
     "If you’d like to join, donate, or support the community in other ways, please email om@chcstemple.org or use the contact form in the Visit us section further down this page.",
     "Thank you for your support!",
   ],
@@ -838,7 +839,10 @@ export function getDonationPaymentUrl(now = new Date()): string {
 /** Membership intro paragraphs with the active £ fee filled in. */
 export function getMembershipParagraphs(now = new Date()): string[] {
   const fee = String(getMembershipFeeGbp(now));
-  return visit.membershipParagraphs.map((p) => p.replaceAll("{fee}", fee));
+  const beforeChange = londonDateKey(now) < MEMBERSHIP_SWITCH_LONDON_YMD;
+  return visit.membershipParagraphs
+    .filter((p) => beforeChange || !p.startsWith("The membership fee will change"))
+    .map((p) => p.replaceAll("{fee}", fee));
 }
 
 export const footer = {
@@ -850,7 +854,7 @@ export const footer = {
   facebookUrl: "https://www.facebook.com/CHCSLondon/",
   builtByName: "Arjun Ramdhan",
   builtByUrl: "https://arpk.vercel.app/",
-  builtByRoles: "Publicity Officer & Community Engagement Officer",
+  builtByRoles: "Publicity & community Engagement Officer",
 } as const;
 
 /**

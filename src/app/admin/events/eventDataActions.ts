@@ -101,52 +101,62 @@ type UpsertPayload = {
   imageContentType?: string;
 };
 
-export async function upsertAdminEventAction(input: UpsertPayload): Promise<void> {
-  await assertEventsAdmin();
-  const sb = getSupabaseServiceRole();
-  if (!sb) throw new Error("Events are not configured on the server (Supabase).");
+export async function upsertAdminEventAction(
+  input: UpsertPayload,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const jar = await cookies();
+    if (!canManageEventsAdmin(jar)) {
+      return { ok: false, message: "Not signed in to events admin." };
+    }
+    const sb = getSupabaseServiceRole();
+    if (!sb) return { ok: false, message: "Events are not configured on the server (Supabase)." };
 
-  const id = input.id?.trim();
-  const newRowId = id ?? crypto.randomUUID();
-  const title = input.title.trim();
-  const eventDate = input.date.trim();
-  if (!title || !eventDate) throw new Error("Title and date are required.");
-  const eventTime = normalizeEventTime(input.time);
+    const id = input.id?.trim();
+    const newRowId = id ?? crypto.randomUUID();
+    const title = input.title.trim();
+    const eventDate = input.date.trim();
+    if (!title || !eventDate) return { ok: false, message: "Title and date are required." };
+    const eventTime = normalizeEventTime(input.time);
 
-  let imageUrl = input.imageSrc?.trim() || null;
+    let imageUrl = input.imageSrc?.trim() || null;
 
-  if (input.imageBase64 && input.imageFilename) {
-    const buffer = Buffer.from(input.imageBase64, "base64");
-    const safeName = input.imageFilename.replace(/[^\w.\-]+/g, "_");
-    const objectId = `${newRowId}/${Date.now()}_${safeName}`;
-    const bucket = eventsBucket();
-    const { error: upErr } = await sb.storage.from(bucket).upload(objectId, buffer, {
-      contentType: input.imageContentType || "application/octet-stream",
-      upsert: true,
-    });
-    if (upErr) throw new Error(upErr.message);
-    const { data: pub } = sb.storage.from(bucket).getPublicUrl(objectId);
-    imageUrl = pub.publicUrl;
-  }
+    if (input.imageBase64 && input.imageFilename) {
+      const buffer = Buffer.from(input.imageBase64, "base64");
+      const safeName = input.imageFilename.replace(/[^\w.\-]+/g, "_");
+      const objectId = `${newRowId}/${Date.now()}_${safeName}`;
+      const bucket = eventsBucket();
+      const { error: upErr } = await sb.storage.from(bucket).upload(objectId, buffer, {
+        contentType: input.imageContentType || "application/octet-stream",
+        upsert: true,
+      });
+      if (upErr) return { ok: false, message: upErr.message };
+      const { data: pub } = sb.storage.from(bucket).getPublicUrl(objectId);
+      imageUrl = pub.publicUrl;
+    }
 
-  const dateLabelBase = formatDateLabel(eventDate);
-  const dateLabel = eventTime ? `${dateLabelBase} · ${formatTimeLabel(eventTime)}` : dateLabelBase;
-  const row = {
-    title,
-    event_date: eventDate,
-    event_time: eventTime,
-    date_label: dateLabel,
-    summary: input.summary?.trim() ? input.summary.trim() : null,
-    image_public_url: imageUrl,
-    published: true,
-  };
+    const dateLabelBase = formatDateLabel(eventDate);
+    const dateLabel = eventTime ? `${dateLabelBase} · ${formatTimeLabel(eventTime)}` : dateLabelBase;
+    const row = {
+      title,
+      event_date: eventDate,
+      event_time: eventTime,
+      date_label: dateLabel,
+      summary: input.summary?.trim() ? input.summary.trim() : null,
+      image_public_url: imageUrl,
+      published: true,
+    };
 
-  if (id) {
-    const { error } = await sb.from(EVENTS_TABLE).update(row).eq("id", id);
-    if (error) throw new Error(error.message);
-  } else {
-    const { error } = await sb.from(EVENTS_TABLE).insert({ id: newRowId, ...row });
-    if (error) throw new Error(error.message);
+    if (id) {
+      const { error } = await sb.from(EVENTS_TABLE).update(row).eq("id", id);
+      if (error) return { ok: false, message: error.message };
+    } else {
+      const { error } = await sb.from(EVENTS_TABLE).insert({ id: newRowId, ...row });
+      if (error) return { ok: false, message: error.message };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Could not save event." };
   }
 }
 

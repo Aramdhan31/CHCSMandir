@@ -116,7 +116,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="font-medium text-gold/90 underline-offset-4 transition hover:text-parchment hover:underline"
             >
-              Built by {footer.builtByName}
+              Designed by {footer.builtByName}
             </a>
             <span className="mt-0.5 block text-[0.65rem] text-parchment-muted/90 sm:text-[0.7rem]">
               ({footer.builtByRoles})

@@ -4,6 +4,12 @@ import path from "path";
 const nextConfig: NextConfig = {
   // Prefer this app as tracing root when a parent folder also has a lockfile.
   outputFileTracingRoot: path.join(process.cwd()),
+  experimental: {
+    /** Event posters are uploaded through a server action. The default 1 MB limit rejects them. */
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   /** Hero and other `<Image quality={…}>` values must be listed for Next.js 16+. */
   images: {
     qualities: [75, 80, 85, 90, 92],

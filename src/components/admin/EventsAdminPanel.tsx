@@ -134,13 +134,23 @@ async function readFileAsOptimisedJpegBase64(file: File): Promise<{
   });
 
   const buf = await blob.arrayBuffer();
-  const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const base64 = bytesToBase64(new Uint8Array(buf));
   const safeBase = file.name.replace(/\.[^.]+$/, "").replace(/[^\w.\-]+/g, "_").slice(0, 60);
   return {
     base64,
     filename: `${safeBase || "event"}.jpg`,
     contentType: "image/jpeg",
   };
+}
+
+/** Chunked so a poster-sized photo does not crash `String.fromCharCode` and block the save. */
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunk = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
 }
 
 function readFileAsBase64Original(file: File): Promise<string> {
@@ -323,7 +333,7 @@ export function EventsAdminPanel({
           imageFilename = payload.filename;
           imageContentType = payload.contentType;
         }
-        await upsertAdminEventAction({
+        const saved = await upsertAdminEventAction({
           id: editingId ?? undefined,
           title: t,
           date: date.trim(),
@@ -334,6 +344,10 @@ export function EventsAdminPanel({
           imageFilename,
           imageContentType,
         });
+        if (!saved.ok) {
+          setError(saved.message);
+          return;
+        }
         const rows = await listAdminEventsAction();
         setEvents(rows);
         resetForm();
