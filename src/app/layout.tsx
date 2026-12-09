@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Newsreader } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import {
   AccessibilityControls,
@@ -123,14 +122,14 @@ export default function RootLayout({
       <head>
         <meta name="format-detection" content="telephone=no" />
         <SiteJsonLd />
-        <Script id="chcs-gtag" strategy="beforeInteractive">
-          {`window.dataLayer = window.dataLayer || [];
+        <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-M7MGZCWL" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`}
-        </Script>
-        <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-M7MGZCWL"
-          strategy="afterInteractive"
+gtag('js', new Date());
+gtag('config', 'GTM-M7MGZCWL');`,
+          }}
         />
       </head>
       <body suppressHydrationWarning>
