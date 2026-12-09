@@ -78,7 +78,10 @@ function paymentStatusLabel(status: string) {
 function submissionMatchesQuery(s: WebsiteMembershipSubmission, qRaw: string): boolean {
   const trimmed = qRaw.trim().toLowerCase();
   if (!trimmed) return true;
-  return [s.fullName, s.nickname ?? "", s.email ?? "", s.phone ?? ""].join(" ").toLowerCase().includes(trimmed);
+  return [s.fullName, s.nickname ?? "", s.email ?? "", s.phone ?? "", s.message ?? ""]
+    .join(" ")
+    .toLowerCase()
+    .includes(trimmed);
 }
 
 function memberMatchesQuery(m: MemberProfile, qRaw: string): boolean {
@@ -779,6 +782,12 @@ export function MembershipRecordsPanel({
                 {s.email || s.phone ? (
                   <p className="mt-1 break-words text-base text-earth/80">
                     {[s.email, s.phone].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
+                {s.message ? (
+                  <p className="mt-2 break-words text-base text-deep">
+                    <span className="font-semibold">Note: </span>
+                    {s.message}
                   </p>
                 ) : null}
               </li>

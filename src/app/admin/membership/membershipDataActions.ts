@@ -25,6 +25,7 @@ export type WebsiteMembershipSubmission = {
   kind: "membership" | "donation" | "membership_donation";
   membershipYear: number | null;
   paymentStatus: string;
+  message: string | null;
   createdAt: string;
 };
 
@@ -37,6 +38,7 @@ type IntentListRow = {
   kind: string;
   membership_year: number | null;
   payment_status: string | null;
+  message: string | null;
   created_at: string;
 };
 
@@ -56,6 +58,7 @@ function rowToSubmission(row: IntentListRow): WebsiteMembershipSubmission {
     kind,
     membershipYear: typeof row.membership_year === "number" ? row.membership_year : null,
     paymentStatus: row.payment_status ?? "pending",
+    message: row.message?.trim() ? row.message.trim() : null,
     createdAt: row.created_at,
   };
 }
@@ -191,7 +194,7 @@ export async function loadMembershipLedgerAction(): Promise<
       sb
         .from(INTENTS)
         .select(
-          "id,full_name,nickname,email,phone,kind,membership_year,payment_status,created_at",
+          "id,full_name,nickname,email,phone,kind,membership_year,payment_status,message,created_at",
         )
         .order("created_at", { ascending: false })
         .limit(1000),
