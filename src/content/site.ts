@@ -391,14 +391,14 @@ export const events = {
 } as const;
 
 const TEMPLE_CALENDAR_ID =
-  "c_0e31ef7c637a2233c22722fa5de0aea3ef952648fb74babcab9216de547a3346@group.calendar.google.com";
+  "c_72f9aa20aa90b2ece0e8029933ecaecf44be683b7e5e06554e06d8164d837c83@group.calendar.google.com";
 
-/** Opens the 2027 Temple calendar in Google Calendar. */
+/** Opens the Temple calendar in Google Calendar. */
 export function getTempleCalendarOpenUrl(): string {
-  return "https://calendar.google.com/calendar/u/0?cid=Y18wZTMxZWY3YzYzN2EyMjMzYzIyNzIyZmE1ZGUwYWVhM2VmOTUyNjQ4ZmI3NGJhYmNhYjkyMTZkZTU0N2EzMzQ2QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20";
+  return "https://calendar.google.com/calendar/u/0?cid=Y183MmY5YWEyMGFhOTBiMmVjZTBlODAyOTkzM2VjYWVjZjQ0YmU2ODNiN2U1ZTA2NTU0ZTA2ZDgxNjRkODM3YzgzQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20";
 }
 
-/** Adds the 2027 Temple calendar inside Google Calendar (account sign-in may be required). */
+/** Adds the Temple calendar inside Google Calendar (account sign-in may be required). */
 export function getTempleCalendarSubscribeUrl(): string {
   return `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(TEMPLE_CALENDAR_ID)}`;
 }
@@ -427,13 +427,13 @@ export function getTempleCalendarEmbedSrc(): string {
   return `https://calendar.google.com/calendar/embed?height=600&wkst=1&bgcolor=%23faf6ef&ctz=Europe%2FLondon&src=${src}&mode=MONTH&color=%23C62828`;
 }
 
-/** Public iCal (.ics) URL for the 2027 Temple calendar — paste into Outlook “Internet calendar”, Apple “New calendar subscription”, etc. */
+/** Public iCal (.ics) URL for the Temple calendar — paste into Outlook “Internet calendar”, Apple “New calendar subscription”, etc. */
 export function getTempleCalendarIcalUrl(): string {
   const id = encodeURIComponent(TEMPLE_CALENDAR_ID);
   return `https://calendar.google.com/calendar/ical/${id}/public/basic.ics`;
 }
 
-/** Same 2027 feed as `webcal://` — often opens the default calendar app to subscribe (try on iPhone/Mac). */
+/** Same feed as `webcal://` — often opens the default calendar app to subscribe (try on iPhone/Mac). */
 export function getTempleCalendarWebcalUrl(): string {
   const id = encodeURIComponent(TEMPLE_CALENDAR_ID);
   return `webcal://calendar.google.com/calendar/ical/${id}/public/basic.ics`;
