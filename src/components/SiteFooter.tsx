@@ -106,7 +106,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-5 flex flex-col items-center gap-1 border-t border-parchment/10 pt-3 text-center text-[0.7rem] text-parchment-muted/85 sm:mt-8 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-5 sm:text-left sm:text-xs lg:mt-10">
-          <p>
+          <p className="lg:pl-[11.5rem]">
             © {year} {site.nameFull}. {footer.rightsReserved}
           </p>
           <p className="leading-snug sm:text-right">

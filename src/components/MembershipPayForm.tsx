@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { RecaptchaNotice, getRecaptchaToken, recaptchaSiteKey } from "@/components/RecaptchaField";
 import { formatLondonDateLong, londonCalendarYear } from "@/lib/londonCalendar";
 import { getMembershipFeeGbp } from "@/content/site";
 
@@ -117,11 +118,21 @@ export function MembershipPayForm() {
         return;
       }
       setBusy(true);
+      let recaptchaToken = "";
+      if (recaptchaSiteKey()) {
+        try {
+          recaptchaToken = await getRecaptchaToken("membership");
+        } catch {
+          setError("The security check could not be completed. Please try again.");
+          setBusy(false);
+          return;
+        }
+      }
       try {
         const res = await fetch("/api/membership-intent", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, recaptchaToken }),
         });
         const json = (await res.json().catch(() => null)) as
           | {
@@ -131,6 +142,7 @@ export function MembershipPayForm() {
               retryable?: boolean;
               intentId?: string;
               receiptToken?: string;
+              recaptcha?: string;
             }
           | null;
         if (!res.ok) {
@@ -450,6 +462,7 @@ export function MembershipPayForm() {
           </div>
 
           <div className="mt-3 space-y-1.5 border-t border-gold/10 pt-2.5 sm:mt-4 sm:space-y-2 sm:pt-3">
+            <RecaptchaNotice />
             <button
               type="submit"
               disabled={busy}

@@ -10,6 +10,7 @@ import {
   type PaymentKind,
 } from "@/lib/memberships/sumupPayment";
 import { createSumupHostedCheckout, isSumupCheckoutConfigured } from "@/lib/sumup/checkout";
+import { readRecaptchaToken, recaptchaRemoteIp, verifyRecaptchaToken } from "@/lib/security/recaptcha";
 
 const TABLE = "membership_payment_intents";
 const CHECKOUT_ERROR =
@@ -129,6 +130,11 @@ export async function POST(req: Request) {
       { ok: false, error: "Enter an amount greater than £0." },
       { status: 400 },
     );
+  }
+
+  const captcha = await verifyRecaptchaToken(readRecaptchaToken(body), "membership", recaptchaRemoteIp(req));
+  if (!captcha.ok) {
+    return NextResponse.json({ ok: false, error: captcha.message, recaptcha: "retry" }, { status: 400 });
   }
 
   const draft: IntentDraft = {

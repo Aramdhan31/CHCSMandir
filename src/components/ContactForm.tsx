@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { RecaptchaNotice, getRecaptchaToken, recaptchaSiteKey } from "@/components/RecaptchaField";
 import { visit } from "@/content/site";
 import type { ContactSubmission } from "@/lib/contact/validate";
 
@@ -30,17 +31,28 @@ export function ContactForm() {
       setError(null);
       setWarning(null);
       setPending(true);
+      let recaptchaToken = "";
+      if (recaptchaSiteKey()) {
+        try {
+          recaptchaToken = await getRecaptchaToken("contact");
+        } catch {
+          setError("The security check could not be completed. Please try again.");
+          setPending(false);
+          return;
+        }
+      }
       try {
         const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...form, company }),
+          body: JSON.stringify({ ...form, company, recaptchaToken }),
         });
         const data = (await res.json()) as {
           ok?: boolean;
           error?: string;
           warning?: string;
           submittedAt?: string;
+          recaptcha?: string;
         };
         if (!res.ok || !data.ok) {
           setError(data.error ?? "Could not send your message. Please try again or email us directly.");
@@ -166,6 +178,8 @@ export function ContactForm() {
           className="mt-1 w-full resize-y rounded-lg border border-earth/20 bg-white px-3 py-2 text-ink outline-none ring-gold/40 focus:ring-2 disabled:opacity-60"
         />
       </label>
+
+      <RecaptchaNotice />
 
       {error ? (
         <p className="rounded-xl border border-red-800/25 bg-red-50 px-4 py-3 text-sm text-red-950" role="alert">

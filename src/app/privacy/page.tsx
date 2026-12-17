@@ -103,6 +103,20 @@ export default function PrivacyPage() {
             card payment. Their privacy notice applies to payment data they handle.
           </li>
           <li>
+            <strong className="text-deep">Google reCAPTCHA:</strong> the contact form and the
+            membership and donation form use Google reCAPTCHA to check that a person sent them.
+            Google receives that check, which can include your IP address and browser details.{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              className="font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google’s privacy policy
+            </a>{" "}
+            applies to that check.
+          </li>
+          <li>
             We do not sell your personal information. We only share it where needed to run the Temple,
             process a payment you started, or where the law requires.
           </li>
@@ -115,9 +129,10 @@ export default function PrivacyPage() {
         </h2>
         <p className="mt-2">
           This site uses essential storage needed for the site to function (for example remembering
-          accessibility display choices you set in the accessibility panel). We do not use
-          non-essential marketing cookies. If that changes, we will update this notice and seek
-          consent where required.
+          accessibility display choices you set in the accessibility panel). The contact form and
+          the membership and donation form also load Google reCAPTCHA, which sets its own cookie
+          while it checks the form. We do not use non-essential marketing
+          cookies. If that changes, we will update this notice and seek consent where required.
         </p>
       </section>
 

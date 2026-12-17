@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendContactEmails } from "@/lib/contact/sendContactEmail";
 import { parseContactBody } from "@/lib/contact/validate";
+import { readRecaptchaToken, recaptchaRemoteIp, verifyRecaptchaToken } from "@/lib/security/recaptcha";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -13,6 +14,11 @@ export async function POST(req: Request) {
   const parsed = parseContactBody(body);
   if (!parsed.ok) {
     return NextResponse.json({ ok: false, error: parsed.error }, { status: 400 });
+  }
+
+  const captcha = await verifyRecaptchaToken(readRecaptchaToken(body), "contact", recaptchaRemoteIp(req));
+  if (!captcha.ok) {
+    return NextResponse.json({ ok: false, error: captcha.message, recaptcha: "retry" }, { status: 400 });
   }
 
   const sent = await sendContactEmails(parsed.data);
