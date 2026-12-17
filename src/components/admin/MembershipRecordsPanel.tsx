@@ -13,6 +13,7 @@ import {
   updateMembershipMemberAction,
   type WebsiteMembershipSubmission,
 } from "@/app/admin/membership/membershipDataActions";
+import { WebsiteSubmissionCard } from "@/components/admin/WebsiteSubmissionCard";
 import { parseMembershipCsv, recordsToCsv } from "@/lib/memberships/csv";
 import {
   ledgerToFlatRecords,
@@ -66,19 +67,10 @@ function membershipYearChoices() {
   return out;
 }
 
-function paymentStatusLabel(status: string) {
-  if (status === "paid") return "Paid online";
-  if (status === "link_only") return "Sent to the payment page";
-  if (status === "pending") return "Payment not finished";
-  if (status === "failed") return "Payment failed";
-  if (status === "expired") return "Payment link expired";
-  return "Website form";
-}
-
 function submissionMatchesQuery(s: WebsiteMembershipSubmission, qRaw: string): boolean {
   const trimmed = qRaw.trim().toLowerCase();
   if (!trimmed) return true;
-  return [s.fullName, s.nickname ?? "", s.email ?? "", s.phone ?? "", s.message ?? ""]
+  return [s.fullName, s.nickname ?? "", s.email ?? "", s.phone ?? "", s.message ?? "", s.id, s.transactionCode ?? ""]
     .join(" ")
     .toLowerCase()
     .includes(trimmed);
@@ -767,30 +759,13 @@ export function MembershipRecordsPanel({
               );
             })}
             {filteredSubmissions.map((s) => (
-              <li key={s.id} className="px-4 py-4">
-                <p className="text-sm font-bold uppercase tracking-wide text-gold-dim">Website form</p>
-                <p className="truncate font-display text-xl font-semibold text-deep">
-                  {displaySurname(surnameFromFullName(s.fullName)) || "—"}
-                </p>
-                <p className="truncate text-base text-earth">
-                  {s.nickname ? `${s.fullName} (${s.nickname})` : s.fullName}
-                </p>
-                <p className="mt-2 break-words text-base text-earth/80">
-                  {paymentStatusLabel(s.paymentStatus)}
-                  {s.membershipYear ? ` · ${s.membershipYear}` : ""}
-                </p>
-                {s.email || s.phone ? (
-                  <p className="mt-1 break-words text-base text-earth/80">
-                    {[s.email, s.phone].filter(Boolean).join(" · ")}
-                  </p>
-                ) : null}
-                {s.message ? (
-                  <p className="mt-2 break-words text-base text-deep">
-                    <span className="font-semibold">Note: </span>
-                    {s.message}
-                  </p>
-                ) : null}
-              </li>
+              <WebsiteSubmissionCard
+                key={s.id}
+                submission={s}
+                members={members}
+                canEdit={canEdit}
+                onChanged={refreshAll}
+              />
             ))}
             </>
           )}

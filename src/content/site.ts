@@ -4,6 +4,7 @@
  */
 
 import { dayWithOrdinal, londonDateKey } from "@/lib/londonCalendar";
+import { membershipFeeGbpForLondonKey } from "@/lib/memberships/sumupPayment";
 
 export const previewBanner =
   process.env.NEXT_PUBLIC_PREVIEW_BANNER?.trim() || null;
@@ -781,10 +782,17 @@ export const visit = {
   membershipParagraphs: [
     "Join us in supporting the Temple with a yearly membership of just £{fee}. Your contribution will help us maintain our community and continue our important work. Together, we can make a difference and ensure the Temple remains a welcoming space for all.",
     "The membership fee will change to £20 per person from 1st January 2027.",
-    "If you’d like to join, donate, or support the community in other ways, please email om@chcstemple.org or use the contact form in the Visit us section further down this page.",
+    "This payment form is only for membership and donations. For a visit, a group booking, a tourist company, or any other question, use Contact us further down this page or email om@chcstemple.org.",
     "Thank you for your support!",
   ],
   membershipPaymentLabel: "Pay membership / donate",
+  /** Shown on the payment form so it is not used as a general enquiry form. */
+  membershipFormOnlyNotice:
+    "This form is only for paying membership or making a donation. It is not a general enquiry form.",
+  membershipFormOnlyContactLead:
+    "Visitors, groups, tourist companies, and anyone with another question should use",
+  membershipFormOnlyContactLink: "Contact us",
+  membershipFormOnlyContactTail: "further down this page.",
   /**
    * Membership fee + SumUp links (Europe/London calendar):
    * - until 31 Dec 2026 → £15 / QEJNK88O
@@ -823,9 +831,7 @@ const MEMBERSHIP_SWITCH_LONDON_YMD = 20270101;
 
 /** Active membership fee for the London calendar day (switches 1 Jan 2027 with SumUp). */
 export function getMembershipFeeGbp(now = new Date()): number {
-  return londonDateKey(now) >= MEMBERSHIP_SWITCH_LONDON_YMD
-    ? visit.membershipFeeGbpFrom2027
-    : visit.membershipFeeGbpUntil2027;
+  return membershipFeeGbpForLondonKey(londonDateKey(now));
 }
 
 /** Active SumUp membership link for the London calendar day (switches 1 Jan 2027). */

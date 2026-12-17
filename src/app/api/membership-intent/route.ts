@@ -1,17 +1,19 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSupabaseServiceRole } from "@/lib/supabase/service";
-import { londonCalendarYear } from "@/lib/londonCalendar";
+import { londonCalendarYear, londonDateKey } from "@/lib/londonCalendar";
 import {
-  getDonationPaymentUrl,
-  getMembershipFeeGbp,
-  getMembershipPaymentUrl,
-} from "@/content/site";
-import {
-  createSumupHostedCheckout,
-  isSumupCheckoutConfigured,
-} from "@/lib/sumup/checkout";
+  buildSumupDescription,
+  computePaymentAmounts,
+  hostedPaymentLinkCanBeReused,
+  initialDeliveryStatus,
+  type PaymentKind,
+} from "@/lib/memberships/sumupPayment";
+import { createSumupHostedCheckout, isSumupCheckoutConfigured } from "@/lib/sumup/checkout";
 
 const TABLE = "membership_payment_intents";
+const CHECKOUT_ERROR =
+  "We could not open the secure payment page. Your details have been kept, so you can try again without entering them twice.";
 
 function clean(s: unknown, max = 300) {
   const v = typeof s === "string" ? s.trim() : "";
@@ -28,21 +30,52 @@ function parseAmount(raw: unknown) {
 }
 
 function isValidEmail(raw: string) {
-  if (!raw) return true;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
 }
 
-function paymentDescription(kind: string, year: number) {
-  if (kind === "donation") return `CHCS Temple donation (${year})`;
-  if (kind === "membership_donation") return `CHCS membership + donation ${year}`;
-  return `CHCS yearly membership ${year}`;
+function newReceiptToken() {
+  return randomBytes(32).toString("base64url");
 }
+
+function safeLog(error: unknown) {
+  const msg = error instanceof Error ? error.message : "SumUp checkout failed.";
+  console.error("[membership-intent]", msg.replace(/sup_sk_\S+/g, "[redacted]"));
+}
+
+type SavedIntent = {
+  id: string;
+  receipt_token: string;
+  sumup_checkout_id: string | null;
+  sumup_url: string | null;
+  payment_status: string;
+};
+
+type IntentDraft = {
+  fullName: string;
+  nickname: string | null;
+  email: string | null;
+  phone: string;
+  kind: PaymentKind;
+  message: string | null;
+  confirmByEmail: boolean;
+  membershipYear: number;
+  membershipAmountGbp: number;
+  donationAmountGbp: number;
+  totalGbp: number;
+  userAgent: string | null;
+};
 
 export async function POST(req: Request) {
   const sb = getSupabaseServiceRole();
   if (!sb) {
     return NextResponse.json(
-      { ok: false, error: "Supabase service role is not configured on the server." },
+      { ok: false, error: "Payments are not available just now. Please try again later." },
+      { status: 501 },
+    );
+  }
+  if (!isSumupCheckoutConfigured()) {
+    return NextResponse.json(
+      { ok: false, error: "Payments are not available just now. Please try again later." },
       { status: 501 },
     );
   }
@@ -58,125 +91,215 @@ export async function POST(req: Request) {
   const fullName = clean(obj.fullName, 120);
   const nickname = clean(obj.nickname, 80) || null;
   const email = clean(obj.email, 200);
-  const phone = clean(obj.phone, 60) || null;
+  const phone = clean(obj.phone, 60);
   const kindRaw = clean(obj.kind, 32);
-  const kind =
+  const kind: PaymentKind =
     kindRaw === "donation"
       ? "donation"
       : kindRaw === "membership_donation"
         ? "membership_donation"
         : "membership";
+  const confirmByEmail = obj.confirmByEmail === true;
   const message = clean(obj.message, 600) || null;
-  const membershipYear = londonCalendarYear();
-  const userAgent = clean(req.headers.get("user-agent") ?? "", 240) || null;
-  const membershipFee = getMembershipFeeGbp();
-  const membershipLink = clean(getMembershipPaymentUrl(), 500);
-  const donationLink = clean(getDonationPaymentUrl(), 500) || membershipLink;
-  const fallbackSumupUrl =
-    (kind === "donation" ? donationLink : membershipLink) || null;
+  const retryId = clean(obj.intentId, 80);
+  const retryToken = clean(obj.receiptToken, 120);
 
   if (!fullName || !phone) {
+    return NextResponse.json({ ok: false, error: "Please enter your name and phone." }, { status: 400 });
+  }
+  if (confirmByEmail && !isValidEmail(email)) {
     return NextResponse.json(
-      { ok: false, error: "Missing fullName or phone." },
+      { ok: false, error: "Enter the email address that should receive the payment confirmation." },
       { status: 400 },
     );
   }
-  if (!isValidEmail(email)) {
+  if (email && !isValidEmail(email)) {
     return NextResponse.json(
       { ok: false, error: "Please enter a valid email address, or leave it blank." },
       { status: 400 },
     );
   }
-
-  let amountGbp: number | null = null;
-  let donationAmountGbp: number | null = null;
-
-  if (kind === "membership") {
-    amountGbp = membershipFee;
-    donationAmountGbp = null;
-  } else if (kind === "donation") {
-    amountGbp = parseAmount(obj.amountGbp);
-    donationAmountGbp = null;
-  } else {
-    const extra = parseAmount(obj.donationAmountGbp);
-    if (extra === null) {
-      return NextResponse.json(
-        { ok: false, error: "Enter your extra donation amount (more than £0)." },
-        { status: 400 },
-      );
-    }
-    donationAmountGbp = extra;
-    amountGbp = Math.round((membershipFee + extra) * 100) / 100;
+  const amounts = computePaymentAmounts({
+    kind,
+    londonYmd: londonDateKey(),
+    donationGbp: kind === "donation" ? parseAmount(obj.amountGbp) : parseAmount(obj.donationAmountGbp),
+  });
+  if (kind !== "membership" && amounts.donationAmountGbp <= 0) {
+    return NextResponse.json(
+      { ok: false, error: "Enter an amount greater than £0." },
+      { status: 400 },
+    );
   }
 
-  if (amountGbp === null) {
-    return NextResponse.json({ ok: false, error: "Missing or invalid amount." }, { status: 400 });
-  }
-
-  const useSumupApi = isSumupCheckoutConfigured();
-  const row = {
-    full_name: fullName,
+  const draft: IntentDraft = {
+    fullName,
     nickname,
     email: email || null,
     phone,
     kind,
-    amount_gbp: amountGbp,
-    donation_amount_gbp: donationAmountGbp,
-    membership_year: membershipYear,
     message,
-    user_agent: userAgent,
-    sumup_url: fallbackSumupUrl,
-    payment_status: useSumupApi ? "pending" : "link_only",
+    confirmByEmail,
+    membershipYear: londonCalendarYear(),
+    membershipAmountGbp: amounts.membershipAmountGbp,
+    donationAmountGbp: amounts.donationAmountGbp,
+    totalGbp: amounts.totalGbp,
+    userAgent: clean(req.headers.get("user-agent") ?? "", 240) || null,
   };
 
-  const { data, error } = await sb
-    .from(TABLE)
-    .insert(row)
-    .select("id")
-    .single();
-
-  if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  const existing = await reusePendingIntent(sb, retryId, retryToken);
+  if (retryId && !existing) {
+    return NextResponse.json(
+      { ok: false, error: "This payment could not be resumed. Please submit the form again." },
+      { status: 409 },
+    );
+  }
+  if (existing && !hostedPaymentLinkCanBeReused(existing.payment_status)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "This payment link has already been used. Please fill in the form again.",
+      },
+      { status: 409 },
+    );
+  }
+  if (existing?.sumup_checkout_id) {
+    if (!existing.sumup_url) {
+      return NextResponse.json({ ok: false, error: CHECKOUT_ERROR, retryable: true, intentId: existing.id, receiptToken: existing.receipt_token }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true, paymentUrl: existing.sumup_url });
   }
 
-  const intentId = (data as { id: string } | null)?.id ?? null;
-  if (!intentId) {
-    return NextResponse.json({ ok: false, error: "Could not create payment record." }, { status: 500 });
+  let created: SavedIntent | null = null;
+  try {
+    created = existing ?? (await insertIntent(sb, draft));
+  } catch (error) {
+    if (error instanceof Error && error.message === "MIGRATION_REQUIRED") {
+      return NextResponse.json(
+        { ok: false, error: "Payments cannot be taken until the approved database update is applied." },
+        { status: 501 },
+      );
+    }
+    throw error;
   }
-
-  let paymentUrl = fallbackSumupUrl;
-
-  if (useSumupApi) {
-    try {
-      const checkout = await createSumupHostedCheckout({
-        checkoutReference: intentId,
-        amountGbp,
-        description: paymentDescription(kind, membershipYear),
-      });
-      paymentUrl = checkout.hostedCheckoutUrl;
-      await sb
-        .from(TABLE)
-        .update({
-          sumup_checkout_id: checkout.id,
-          sumup_url: checkout.hostedCheckoutUrl,
-        })
-        .eq("id", intentId);
-    } catch (e) {
-      // Fall back to static payment link so the member can still pay.
-      const msg = e instanceof Error ? e.message : "SumUp checkout failed.";
-      console.error("[membership-intent] SumUp checkout error:", msg);
-      await sb.from(TABLE).update({ payment_status: "link_only" }).eq("id", intentId);
+  if (!created) {
+    return NextResponse.json({ ok: false, error: CHECKOUT_ERROR }, { status: 500 });
+  }
+  const intentId = created.id;
+  const receiptToken = created.receipt_token;
+  if (existing) {
+    const { error } = await sb
+      .from(TABLE)
+      .update(intentUpdate(draft))
+      .eq("id", intentId)
+      .is("sumup_checkout_id", null);
+    if (error) {
+      return NextResponse.json(
+        { ok: false, error: CHECKOUT_ERROR, retryable: true, intentId, receiptToken },
+        { status: 500 },
+      );
     }
   }
 
-  if (!paymentUrl) {
-    return NextResponse.json({ ok: false, error: "Payment link is missing." }, { status: 500 });
+  try {
+    const checkout = await createSumupHostedCheckout({
+      checkoutReference: intentId,
+      amountGbp: draft.totalGbp,
+      description: buildSumupDescription({
+        fullName: draft.fullName,
+        kind: draft.kind,
+        reference: intentId,
+        year: draft.membershipYear,
+      }),
+      receiptToken,
+    });
+    const saved = await sb
+      .from(TABLE)
+      .update({
+        sumup_checkout_id: checkout.id,
+        sumup_url: checkout.hostedCheckoutUrl,
+        payment_status: "pending",
+      })
+      .eq("id", intentId)
+      .is("sumup_checkout_id", null)
+      .select("sumup_url");
+    if (saved.error) throw new Error(saved.error.message);
+    const storedUrl =
+      saved.data && saved.data[0] ? (saved.data[0] as { sumup_url: string | null }).sumup_url : null;
+    if (storedUrl) return NextResponse.json({ ok: true, paymentUrl: storedUrl });
+    const current = await sb.from(TABLE).select("sumup_url").eq("id", intentId).maybeSingle();
+    const existingUrl = (current.data as { sumup_url?: string | null } | null)?.sumup_url;
+    if (existingUrl) return NextResponse.json({ ok: true, paymentUrl: existingUrl });
+    return NextResponse.json(
+      { ok: false, error: CHECKOUT_ERROR, retryable: true, intentId, receiptToken },
+      { status: 502 },
+    );
+  } catch (error) {
+    safeLog(error);
+    return NextResponse.json(
+      { ok: false, error: CHECKOUT_ERROR, retryable: true, intentId, receiptToken },
+      { status: 502 },
+    );
   }
+}
 
-  return NextResponse.json({
-    ok: true,
-    id: intentId,
-    paymentUrl,
-    emailOptionalNote: Boolean(email),
-  });
+function intentUpdate(draft: IntentDraft) {
+  return {
+    full_name: draft.fullName,
+    nickname: draft.nickname,
+    email: draft.email,
+    phone: draft.phone,
+    kind: draft.kind,
+    amount_gbp: draft.totalGbp,
+    donation_amount_gbp: draft.kind === "membership" ? null : draft.donationAmountGbp,
+    membership_year: draft.membershipYear,
+    message: draft.message,
+    user_agent: draft.userAgent,
+    confirm_by_email: draft.confirmByEmail,
+    email_delivery_status: initialDeliveryStatus(draft.confirmByEmail),
+    payment_status: "pending",
+  };
+}
+
+async function insertIntent(
+  sb: NonNullable<ReturnType<typeof getSupabaseServiceRole>>,
+  draft: IntentDraft,
+) {
+  const receiptToken = newReceiptToken();
+  const { data, error } = await sb
+    .from(TABLE)
+    .insert({ ...intentUpdate(draft), receipt_token: receiptToken })
+    .select("id,receipt_token")
+    .single();
+  if (error && /column|schema cache/i.test(error.message)) {
+    throw new Error("MIGRATION_REQUIRED");
+  }
+  if (error || !data) return null;
+  const row = data as { id: string; receipt_token: string };
+  if (!row.id || !row.receipt_token) return null;
+  const saved: SavedIntent = {
+    id: row.id,
+    receipt_token: row.receipt_token,
+    sumup_checkout_id: null,
+    sumup_url: null,
+    payment_status: "pending",
+  };
+  return saved;
+}
+
+async function reusePendingIntent(
+  sb: NonNullable<ReturnType<typeof getSupabaseServiceRole>>,
+  intentId: string,
+  receiptToken: string,
+) {
+  if (!intentId || !receiptToken) return null;
+  const { data, error } = await sb
+    .from(TABLE)
+    .select("id,receipt_token,sumup_checkout_id,sumup_url,payment_status")
+    .eq("id", intentId)
+    .eq("receipt_token", receiptToken)
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as SavedIntent;
+  if (row.payment_status === "paid") return row;
+  return row;
 }

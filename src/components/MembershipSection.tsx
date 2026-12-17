@@ -70,6 +70,19 @@ export function MembershipSection() {
           </div>
 
           <div className="mt-6 min-w-0 lg:mt-8">
+            <div className="mb-4 rounded-xl border border-gold/40 bg-white px-4 py-3 text-sm leading-relaxed shadow-sm sm:px-5 sm:py-4">
+              <p className="font-semibold text-deep">{visit.membershipFormOnlyNotice}</p>
+              <p className="mt-1 text-earth">
+                {visit.membershipFormOnlyContactLead}{" "}
+                <a
+                  href="#contact"
+                  className="font-semibold text-gold-dim underline underline-offset-4 hover:text-deep"
+                >
+                  {visit.membershipFormOnlyContactLink}
+                </a>{" "}
+                {visit.membershipFormOnlyContactTail}
+              </p>
+            </div>
             <MembershipPayForm />
           </div>
         </div>

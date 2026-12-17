@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "node --experimental-strip-types --test src/lib/memberships/sumupPayment.test.ts src/lib/memberships/deliveryRecovery.test.ts",
     "logo": "node scripts/knockout-logo-background.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "assets": "npm run logo && npm run icons"

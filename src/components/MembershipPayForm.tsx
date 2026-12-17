@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatLondonDateLong, londonCalendarYear } from "@/lib/londonCalendar";
-import {
-  getDonationPaymentUrl,
-  getMembershipFeeGbp,
-  getMembershipPaymentUrl,
-  visit,
-} from "@/content/site";
+import { getMembershipFeeGbp } from "@/content/site";
 
 type PaymentChoice = "membership" | "membership_donation" | "donation";
 
@@ -42,6 +37,8 @@ export function MembershipPayForm() {
   const [donationOnlyGbp, setDonationOnlyGbp] = useState("");
   const [donationExtraGbp, setDonationExtraGbp] = useState("");
   const [message, setMessage] = useState("");
+  const [confirmByEmail, setConfirmByEmail] = useState(false);
+  const [retryIntent, setRetryIntent] = useState<{ id: string; token: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Client-only so static/SSR HTML cannot freeze yesterday’s (or build-time) date. */
@@ -58,12 +55,6 @@ export function MembershipPayForm() {
     return () => window.clearInterval(id);
   }, []);
 
-  /** Donation-only → open SumUp link; membership / membership+donation → £15/£20 by year. */
-  const paymentUrl =
-    paymentChoice === "donation"
-      ? getDonationPaymentUrl()
-      : getMembershipPaymentUrl();
-
   const payload = useMemo(() => {
     const base = {
       fullName: fullName.trim(),
@@ -72,6 +63,9 @@ export function MembershipPayForm() {
       phone: phone.trim(),
       kind: paymentChoice,
       message: message.trim(),
+      confirmByEmail,
+      intentId: retryIntent?.id,
+      receiptToken: retryIntent?.token,
     };
     if (paymentChoice === "membership") {
       return { ...base, kind: "membership" as const, amountGbp: String(fee) };
@@ -85,6 +79,7 @@ export function MembershipPayForm() {
       donationAmountGbp: donationExtraGbp.trim(),
     };
   }, [
+    confirmByEmail,
     donationExtraGbp,
     donationOnlyGbp,
     email,
@@ -94,6 +89,7 @@ export function MembershipPayForm() {
     nickname,
     paymentChoice,
     phone,
+    retryIntent,
   ]);
 
   const onSubmit = useCallback(
@@ -116,6 +112,10 @@ export function MembershipPayForm() {
           return;
         }
       }
+      if (confirmByEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setError("Enter the email address that should receive the payment confirmation.");
+        return;
+      }
       setBusy(true);
       try {
         const res = await fetch("/api/membership-intent", {
@@ -124,22 +124,32 @@ export function MembershipPayForm() {
           body: JSON.stringify(payload),
         });
         const json = (await res.json().catch(() => null)) as
-          | { ok?: boolean; error?: string; paymentUrl?: string }
+          | {
+              ok?: boolean;
+              error?: string;
+              paymentUrl?: string;
+              retryable?: boolean;
+              intentId?: string;
+              receiptToken?: string;
+            }
           | null;
         if (!res.ok) {
+          if (res.status === 409) {
+            setRetryIntent(null);
+          } else if (json?.retryable && json.intentId && json.receiptToken) {
+            setRetryIntent({ id: json.intentId, token: json.receiptToken });
+          }
           setError(
             json && typeof json.error === "string"
               ? json.error
-              : "Could not save your details.",
+              : "We could not open the secure payment page. Please try again.",
           );
           setBusy(false);
           return;
         }
-        const nextUrl =
-          (json && typeof json.paymentUrl === "string" && json.paymentUrl.trim()) ||
-          paymentUrl;
+        const nextUrl = json && typeof json.paymentUrl === "string" ? json.paymentUrl.trim() : "";
         if (!nextUrl) {
-          setError("Payment link is missing.");
+          setError("We could not open the secure payment page. Please try again.");
           setBusy(false);
           return;
         }
@@ -149,7 +159,7 @@ export function MembershipPayForm() {
         setBusy(false);
       }
     },
-    [donationExtraGbp, donationOnlyGbp, paymentChoice, paymentUrl, payload],
+    [confirmByEmail, donationExtraGbp, donationOnlyGbp, email, paymentChoice, payload, phone],
   );
 
   const onPaymentChoiceChange = (next: PaymentChoice) => {
@@ -192,7 +202,13 @@ export function MembershipPayForm() {
               1 / 2
             </span>
           </div>
-          <p className="mt-1.5 hidden text-xs text-earth/80 sm:block">Details here, then SumUp to pay.</p>
+          <p className="mt-1.5 text-xs leading-snug text-earth/80">
+            Membership and donations only. For any other question, use{" "}
+            <a href="#contact" className="font-semibold text-gold-dim underline underline-offset-2 hover:text-deep">
+              Contact us
+            </a>
+            .
+          </p>
 
           <div className="mt-3 sm:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] xl:gap-10">
             <div className="min-w-0 space-y-2 sm:space-y-3">
@@ -234,8 +250,7 @@ export function MembershipPayForm() {
                     placeholder="name@example.com"
                   />
                   <span className="mt-1 block text-xs leading-snug text-earth/70">
-                    Optional — add it if you want a confirmation email after your SumUp payment goes
-                    through.
+                    Optional. Add an email address if you would like a confirmation later.
                   </span>
                 </label>
                 <label className="block min-w-0">
@@ -250,6 +265,23 @@ export function MembershipPayForm() {
                   />
                 </label>
               </div>
+
+              <fieldset className="space-y-2 rounded-md border border-earth/15 px-3 py-2">
+                <legend className={labelClass}>Confirmation (optional)</legend>
+                <p className="text-xs leading-snug text-earth/70">
+                  Leave this unticked if you do not want an email. It is sent only after SumUp
+                  confirms the payment.
+                </p>
+                <label className="flex items-start gap-2 text-sm text-deep">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={confirmByEmail}
+                    onChange={(ev) => setConfirmByEmail(ev.target.checked)}
+                  />
+                  <span>Email me a payment confirmation</span>
+                </label>
+              </fieldset>
 
               <label className="block">
                 <span className={labelClass}>I am paying for</span>
@@ -402,10 +434,17 @@ export function MembershipPayForm() {
                   name="message"
                   value={message}
                   onChange={(ev) => setMessage(ev.target.value)}
-                  placeholder="e.g. in memory of…"
+                  placeholder="Payment note only, e.g. in memory of…"
                   rows={2}
                   className={`${inputClass} min-h-[3.75rem] resize-y leading-snug sm:min-h-[5rem] lg:min-h-[7.5rem]`}
                 />
+                <span className="mt-1 block text-xs leading-snug text-earth/70">
+                  For a payment note only. General questions go to{" "}
+                  <a href="#contact" className="font-semibold text-gold-dim underline underline-offset-2 hover:text-deep">
+                    Contact us
+                  </a>
+                  .
+                </span>
               </label>
             </div>
           </div>

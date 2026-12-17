@@ -10,6 +10,8 @@ import {
   persistMemberPhone,
 } from "@/lib/memberships/piiCrypto";
 import { surnameFromFullName } from "@/lib/memberships/surname";
+import { membershipLinkDecision, type PaymentKind } from "@/lib/memberships/sumupPayment";
+import { confirmMembershipPayment } from "@/lib/memberships/confirmPaidIntent";
 import { getSupabaseServiceRole } from "@/lib/supabase/service";
 
 const MEMBERS = "membership_members";
@@ -24,10 +26,26 @@ export type WebsiteMembershipSubmission = {
   phone: string | null;
   kind: "membership" | "donation" | "membership_donation";
   membershipYear: number | null;
+  membershipAmountGbp: number | null;
+  donationAmountGbp: number | null;
+  totalGbp: number | null;
   paymentStatus: string;
+  paidAt: string | null;
+  transactionCode: string | null;
   message: string | null;
   createdAt: string;
+  confirmByEmail: boolean;
+  emailDeliveryStatus: string;
+  manualReconciliation: string | null;
+  manualReconciliationNote: string | null;
+  linkedMemberId: string | null;
+  sumupCheckoutId: string | null;
 };
+
+const INTENT_COLUMNS_FULL =
+  "id,full_name,nickname,email,phone,kind,amount_gbp,donation_amount_gbp,membership_year,payment_status,paid_at,sumup_transaction_code,sumup_checkout_id,message,created_at,confirm_by_email,email_delivery_status,manual_reconciliation,manual_reconciliation_note,linked_member_id";
+const INTENT_COLUMNS_LEGACY =
+  "id,full_name,nickname,email,phone,kind,membership_year,payment_status,message,created_at";
 
 type IntentListRow = {
   id: string;
@@ -36,11 +54,27 @@ type IntentListRow = {
   email: string | null;
   phone: string | null;
   kind: string;
+  amount_gbp?: number | string | null;
+  donation_amount_gbp?: number | string | null;
   membership_year: number | null;
   payment_status: string | null;
+  paid_at?: string | null;
+  sumup_transaction_code?: string | null;
+  sumup_checkout_id?: string | null;
   message: string | null;
   created_at: string;
+  confirm_by_email?: boolean | null;
+  email_delivery_status?: string | null;
+  manual_reconciliation?: string | null;
+  manual_reconciliation_note?: string | null;
+  linked_member_id?: string | null;
 };
+
+function moneyOrNull(value: number | string | null | undefined): number | null {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 function rowToSubmission(row: IntentListRow): WebsiteMembershipSubmission {
   const kind: WebsiteMembershipSubmission["kind"] =
@@ -49,6 +83,16 @@ function rowToSubmission(row: IntentListRow): WebsiteMembershipSubmission {
       : row.kind === "membership_donation"
         ? "membership_donation"
         : "membership";
+  const total = moneyOrNull(row.amount_gbp);
+  const donation = moneyOrNull(row.donation_amount_gbp);
+  const membership =
+    total == null
+      ? null
+      : kind === "donation"
+        ? 0
+        : kind === "membership_donation"
+          ? Math.round((total - (donation ?? 0)) * 100) / 100
+          : total;
   return {
     id: row.id,
     fullName: row.full_name,
@@ -57,10 +101,36 @@ function rowToSubmission(row: IntentListRow): WebsiteMembershipSubmission {
     phone: row.phone,
     kind,
     membershipYear: typeof row.membership_year === "number" ? row.membership_year : null,
+    membershipAmountGbp: membership,
+    donationAmountGbp: kind === "membership" ? 0 : donation,
+    totalGbp: total,
     paymentStatus: row.payment_status ?? "pending",
+    paidAt: row.paid_at ?? null,
+    transactionCode: row.sumup_transaction_code ?? null,
     message: row.message?.trim() ? row.message.trim() : null,
     createdAt: row.created_at,
+    confirmByEmail: row.confirm_by_email === true,
+    emailDeliveryStatus: row.email_delivery_status ?? "not_requested",
+    manualReconciliation: row.manual_reconciliation ?? null,
+    manualReconciliationNote: row.manual_reconciliation_note ?? null,
+    linkedMemberId: row.linked_member_id ?? null,
+    sumupCheckoutId: row.sumup_checkout_id ?? null,
   };
+}
+
+async function loadIntentRows(sb: NonNullable<ReturnType<typeof getSupabaseServiceRole>>) {
+  const full = await sb
+    .from(INTENTS)
+    .select(INTENT_COLUMNS_FULL)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (!full.error) return full;
+  if (!/column|schema cache/i.test(full.error.message)) return full;
+  return sb
+    .from(INTENTS)
+    .select(INTENT_COLUMNS_LEGACY)
+    .order("created_at", { ascending: false })
+    .limit(1000);
 }
 
 type MemberRow = {
@@ -191,13 +261,7 @@ export async function loadMembershipLedgerAction(): Promise<
           "id,member_id,paid_on,membership_year,member_entry_kind,payment_method,membership_amount_gbp,donation_amount_gbp,notes,created_at,updated_at",
         )
         .order("paid_on", { ascending: false }),
-      sb
-        .from(INTENTS)
-        .select(
-          "id,full_name,nickname,email,phone,kind,membership_year,payment_status,message,created_at",
-        )
-        .order("created_at", { ascending: false })
-        .limit(1000),
+      loadIntentRows(sb),
     ]);
     if (membersResult.error) {
       return { ok: false, message: membersResult.error.message };
@@ -540,5 +604,166 @@ export async function importMembershipFlatRowsAction(rows: MembershipRecord[]): 
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
     });
+  }
+}
+
+async function writePaymentAudit(intentId: string, action: string, detail: string) {
+  const sb = getSupabaseServiceRole();
+  if (!sb) return;
+  const { error } = await sb.from("membership_payment_audit").insert({
+    intent_id: intentId,
+    action,
+    detail,
+    actor: "admin",
+  });
+  if (error && !/membership_payment_audit|schema cache/i.test(error.message)) {
+    throw new Error(error.message);
+  }
+}
+
+export async function recheckWebsitePaymentAction(intentId: string): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  try {
+    await assertMembershipEdit();
+    const result = await confirmMembershipPayment({ intentId });
+    if (result.retry) return { ok: false, message: "SumUp could not be checked just now. Try again." };
+    if (result.state === "missing") return { ok: false, message: "That payment could not be found." };
+    await writePaymentAudit(intentId, "admin_recheck", `SumUp status: ${result.state}`);
+    return { ok: true, message: `SumUp status: ${result.state}.` };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Could not check SumUp." };
+  }
+}
+
+export async function manuallyReconcileWebsitePaymentAction(input: {
+  intentId: string;
+  outcome: "paid_outside_checkout" | "not_paid" | "duplicate";
+  note: string;
+  transactionCode: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    await assertMembershipEdit();
+    const sb = getSupabaseServiceRole();
+    if (!sb) return { ok: false, message: "Supabase is not configured." };
+    const note = input.note.trim();
+    if (!note) return { ok: false, message: "Add a short note for the audit trail." };
+    const { data, error } = await sb
+      .from(INTENTS)
+      .update({
+        manual_reconciliation: input.outcome,
+        manual_reconciliation_note: note,
+        manual_reconciled_at: new Date().toISOString(),
+        sumup_transaction_code: input.transactionCode.trim() || null,
+      })
+      .eq("id", input.intentId)
+      .eq("payment_status", "link_only")
+      .select("id");
+    if (error) return { ok: false, message: error.message };
+    if (!data?.length) {
+      return { ok: false, message: "Only an old payment-link submission can be reconciled this way." };
+    }
+    await writePaymentAudit(
+      input.intentId,
+      "manual_reconcile",
+      `${input.outcome}. ${note}`,
+    );
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Could not save the reconciliation." };
+  }
+}
+
+export async function linkWebsitePaymentToMemberAction(input: {
+  intentId: string;
+  memberId: string;
+}): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  try {
+    await assertMembershipEdit();
+    const sb = getSupabaseServiceRole();
+    if (!sb) return { ok: false, message: "Supabase is not configured." };
+    const { data, error } = await sb
+      .from(INTENTS)
+      .select(
+        "id,kind,payment_status,manual_reconciliation,membership_year,amount_gbp,donation_amount_gbp,paid_at,sumup_transaction_code,linked_member_id",
+      )
+      .eq("id", input.intentId)
+      .maybeSingle();
+    if (error || !data) return { ok: false, message: error?.message ?? "Payment not found." };
+    const row = data as {
+      id: string;
+      kind: string;
+      payment_status: string;
+      manual_reconciliation: string | null;
+      membership_year: number | null;
+      amount_gbp: number | null;
+      donation_amount_gbp: number | null;
+      paid_at: string | null;
+      sumup_transaction_code: string | null;
+      linked_member_id: string | null;
+    };
+    if (!/^[0-9a-f-]{36}$/i.test(input.memberId)) {
+      return { ok: false, message: "Choose a saved member." };
+    }
+    if (row.linked_member_id && row.linked_member_id !== input.memberId) {
+      return { ok: false, message: "This payment is already linked to another member." };
+    }
+    const kind: PaymentKind =
+      row.kind === "donation" || row.kind === "membership_donation" ? row.kind : "membership";
+    const year = row.membership_year;
+    const existing = year
+      ? await sb
+          .from(PAYMENTS)
+          .select("id")
+          .eq("member_id", input.memberId)
+          .eq("membership_year", year)
+      : { data: [], error: null };
+    if (existing.error) return { ok: false, message: existing.error.message };
+    const decision = membershipLinkDecision({
+      kind,
+      paymentStatus: row.payment_status,
+      manualReconciliation: row.manual_reconciliation,
+      alreadyPaidForYear: (existing.data ?? []).length > 0,
+    });
+    if (!decision.link) return { ok: false, message: decision.reason };
+
+    const claimed = await sb
+      .from(INTENTS)
+      .update({ linked_member_id: input.memberId })
+      .eq("id", row.id)
+      .or(`linked_member_id.is.null,linked_member_id.eq.${input.memberId}`)
+      .select("id");
+    if (claimed.error) return { ok: false, message: claimed.error.message };
+    if (!claimed.data?.length) {
+      return { ok: false, message: "This payment is already linked to another member." };
+    }
+
+    if (decision.createPayment && year) {
+      const total = Number(row.amount_gbp ?? 0);
+      const donation = kind === "membership_donation" ? Number(row.donation_amount_gbp ?? 0) : 0;
+      const membership = Math.round((total - donation) * 100) / 100;
+      const now = new Date().toISOString();
+      const paidOn = (row.paid_at ?? now).slice(0, 10);
+      const { error: payError } = await sb.from(PAYMENTS).upsert(
+        {
+          id: `webpay-${row.id}`,
+          member_id: input.memberId,
+          paid_on: paidOn,
+          membership_year: year,
+          member_entry_kind: (existing.data ?? []).length > 0 ? "yearly_renewal" : "new_member",
+          payment_method: "other",
+          membership_amount_gbp: membership,
+          donation_amount_gbp: donation,
+          notes: `Website payment ${row.id}. SumUp ${row.sumup_transaction_code ?? "not recorded"}.`,
+          created_at: now,
+          updated_at: now,
+        },
+        { onConflict: "id" },
+      );
+      if (payError) return { ok: false, message: payError.message };
+    }
+
+    await writePaymentAudit(row.id, "link_member", decision.reason);
+    return { ok: true, message: decision.reason };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Could not link this payment." };
   }
 }

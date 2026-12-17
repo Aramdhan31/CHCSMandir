@@ -1,10 +1,13 @@
 import { getSiteUrl } from "@/lib/siteUrl";
+import type { SumupCheckoutSnapshot } from "@/lib/memberships/sumupPayment";
 
 export type SumupCheckoutCreateInput = {
-  /** Our membership_payment_intents.id */
+  /** Our membership_payment_intents.id. Sent to SumUp as checkout_reference. */
   checkoutReference: string;
   amountGbp: number;
   description: string;
+  /** Unguessable token for the customer's confirmation page. Not the payment reference. */
+  receiptToken: string;
 };
 
 export type SumupCheckoutCreated = {
@@ -12,12 +15,7 @@ export type SumupCheckoutCreated = {
   hostedCheckoutUrl: string;
 };
 
-type SumupCheckoutResource = {
-  id?: string;
-  status?: string;
-  checkout_reference?: string;
-  amount?: number;
-  currency?: string;
+type SumupCheckoutResource = SumupCheckoutSnapshot & {
   hosted_checkout_url?: string;
 };
 
@@ -30,6 +28,10 @@ function sumupConfig() {
 export function isSumupCheckoutConfigured() {
   const { apiKey, merchantCode } = sumupConfig();
   return Boolean(apiKey && merchantCode);
+}
+
+export function getSumupMerchantCode() {
+  return sumupConfig().merchantCode;
 }
 
 async function sumupFetch(path: string, init?: RequestInit) {
@@ -80,7 +82,7 @@ export async function createSumupHostedCheckout(
     merchant_code: merchantCode,
     description: input.description.slice(0, 128),
     return_url: `${site}/api/sumup/webhook`,
-    redirect_url: `${site}/#membership?paid=1`,
+    redirect_url: `${site}/membership/paid?token=${encodeURIComponent(input.receiptToken)}`,
     hosted_checkout: { enabled: true },
   };
 
