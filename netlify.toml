@@ -1,0 +1,4 @@
+# The reCAPTCHA site key is public. Next.js puts it in the browser bundle on purpose.
+# The secret key stays on the server and is still scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_RECAPTCHA_SITE_KEY"
