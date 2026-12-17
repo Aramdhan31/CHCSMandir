@@ -678,7 +678,7 @@ export const communityProgrammes = {
         "Everyone is welcome — singing and music, discussions and lectures, and time with friends.",
         "Tea & biscuits, then a two-course vegetarian meal at 1:00pm (£5 per person). Donations are always welcome — see Membership & donations.",
       ],
-      imageSrc: "/posters/wednesday-club-seniors.jpg",
+      imageSrc: "/posters/wednesday-club-elders.jpg",
       imageAlt:
         "Wednesday Club for Seniors poster — first session back Wednesday 3rd February 2027, then every Wednesday 11am–2pm at 16 Ostade Road, with tea, biscuits and a £5 vegetarian meal",
       calendarSessions: [
