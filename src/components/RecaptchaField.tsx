@@ -50,7 +50,7 @@ export async function getRecaptchaToken(action: "contact" | "membership"): Promi
 export function RecaptchaNotice() {
   if (!recaptchaSiteKey()) return null;
   return (
-    <p className="text-[0.7rem] leading-snug text-earth/70">
+    <p className="text-sm leading-snug text-earth">
       Protected by reCAPTCHA.{" "}
       <a
         href="https://policies.google.com/privacy"
