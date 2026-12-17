@@ -270,7 +270,7 @@ export function MembershipPayForm() {
                 <legend className={labelClass}>Confirmation (optional)</legend>
                 <p className="text-xs leading-snug text-earth/70">
                   Leave this unticked if you do not want an email. It is sent only after SumUp
-                  confirms the payment.
+                  confirms the payment. If it is not in your inbox, check Junk.
                 </p>
                 <label className="flex items-start gap-2 text-sm text-deep">
                   <input

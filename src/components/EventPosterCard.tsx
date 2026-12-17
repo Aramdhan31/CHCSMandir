@@ -70,8 +70,8 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
           <h3 className="mt-2 font-display text-lg font-semibold text-deep">{ev.title}</h3>
           {ev.summary ? <p className="mt-1 text-sm text-earth/80">{ev.summary}</p> : null}
           {!ended && ev.dateIso ? (
-            <div className="mt-auto space-y-2 border-t border-gold/10 pt-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gold-dim/90">
+            <div className="mt-auto border-t border-gold/15 pt-5">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-gold-dim">
                 Save to your calendar
               </p>
               {(() => {
@@ -84,7 +84,7 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
                 return icsUrl ? (
                   <a
                     href={icsUrl}
-                    className="inline-flex items-center justify-center rounded-full bg-deep px-4 py-2.5 text-center text-sm font-semibold text-parchment shadow-sm ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40"
+                    className="mt-6 flex w-full items-center justify-center rounded-full bg-deep px-5 py-3.5 text-center text-sm font-semibold text-parchment shadow-sm ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40"
                   >
                     Add to calendar
                   </a>
@@ -95,7 +95,7 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
                   href={ev.href}
                   target={ev.href.startsWith("http") ? "_blank" : undefined}
                   rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                  className="mt-4 inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
                 >
                   {ev.cta}
                 </a>
@@ -103,7 +103,7 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
               {ev.donateHref && ev.donateCta ? (
                 <a
                   href={ev.donateHref}
-                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
+                  className="mt-4 inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
                 >
                   {ev.donateCta}
                 </a>

@@ -75,6 +75,7 @@ export async function sendMembershipPaymentConfirmationEmail(
     `${yearLabel}: ${year}`,
     "",
     "Please do not reply. This mailbox is not monitored.",
+    "If this message is in Junk, mark it as Not spam.",
     "",
     `${brand.appName} · ${address} · ${visit.phoneDisplay}`,
   ].join("\n");
@@ -91,9 +92,10 @@ export async function sendMembershipPaymentConfirmationEmail(
       <p style="margin:0 0 16px;">Thank you. We have received your <strong>${escapeHtml(what.toLowerCase())}</strong> payment for <strong>${escapeHtml(site.nameFull)}</strong>.</p>
       <p style="margin:0 0 8px;"><strong>Amount:</strong> ${escapeHtml(amount)}</p>
       <p style="margin:0 0 16px;"><strong>${escapeHtml(yearLabel)}:</strong> ${escapeHtml(year)}</p>
-      <p style="margin:0;padding:12px 14px;background:#faf6ef;border-radius:8px;font-size:14px;">
+      <p style="margin:0 0 8px;padding:12px 14px;background:#faf6ef;border-radius:8px;font-size:14px;">
         Please do not reply. This mailbox is not monitored.
       </p>
+      <p style="margin:0;font-size:14px;">If this message is in Junk, mark it as Not spam.</p>
     </td></tr>
   </table>
 </body></html>`;

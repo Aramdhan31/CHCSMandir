@@ -53,6 +53,9 @@ export default async function MembershipPaidPage({
       {paid ? (
         <>
           <p>SumUp has confirmed this payment. Thank you for supporting the Temple.</p>
+          <p className="mt-3 text-sm text-earth">
+            If you asked for an email and it is not in your inbox, check Junk.
+          </p>
           <dl className="mt-4 space-y-2 text-base">
             <div>
               <dt className="font-semibold text-deep">Name</dt>

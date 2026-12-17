@@ -847,13 +847,20 @@ export function getDonationPaymentUrl(now = new Date()): string {
   return open || getMembershipPaymentUrl(now);
 }
 
+const MEMBERSHIP_FEE_WILL_CHANGE =
+  "The membership fee will change to £20 per person from 1st January 2027.";
+const MEMBERSHIP_FEE_HAS_CHANGED =
+  "The membership fee has changed to £20 per person from 1st January 2027.";
+
 /** Membership intro paragraphs with the active £ fee filled in. */
 export function getMembershipParagraphs(now = new Date()): string[] {
   const fee = String(getMembershipFeeGbp(now));
   const beforeChange = londonDateKey(now) < MEMBERSHIP_SWITCH_LONDON_YMD;
-  return visit.membershipParagraphs
-    .filter((p) => beforeChange || !p.startsWith("The membership fee will change"))
-    .map((p) => p.replaceAll("{fee}", fee));
+  return visit.membershipParagraphs.map((p) => {
+    const sentence =
+      p === MEMBERSHIP_FEE_WILL_CHANGE && !beforeChange ? MEMBERSHIP_FEE_HAS_CHANGED : p;
+    return sentence.replaceAll("{fee}", fee);
+  });
 }
 
 export const footer = {
