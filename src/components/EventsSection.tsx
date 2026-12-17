@@ -171,8 +171,7 @@ export async function EventsSection() {
           {/* data-nosnippet: keep weekly hours out of Google search result text */}
           <p className="mt-2 text-base text-earth/90" data-nosnippet>
             <span className="font-semibold text-deep">Wednesday Lunch Club</span>: Wednesdays, 11:00am
-            – 2:00pm. Next session: Wednesday 16th December 2026. The club opens back on Wednesday
-            3rd February 2027.
+            – 2:00pm. The first session back is Wednesday 3rd February 2027.
           </p>
           {hasAnyEvents ? (
             <p className="mt-4 max-w-3xl rounded-xl border border-gold/20 bg-parchment-muted/50 px-4 py-3 text-sm leading-relaxed text-earth sm:text-base">

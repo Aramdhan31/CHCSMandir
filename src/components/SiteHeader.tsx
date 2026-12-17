@@ -11,16 +11,16 @@ import { AccessibilityHeaderButton } from "@/components/AccessibilityControls";
 import { brand, leadershipPageMeta, site } from "@/content/site";
 
 const nav = [
-  { label: "Home", href: "/#home" },
-  { label: "About us", href: "/about" },
-  { label: "Events", href: "/#events" },
-  { label: "Community", href: "/#community" },
-  { label: "Membership", href: "/#membership" },
-  { label: "Our people", href: "/#people" },
-  { label: "EC & Pandits", href: leadershipPageMeta.path },
-  { label: "Facebook", href: "/#connect" },
-  { label: "Visit", href: "/#visit" },
-  { label: "Contact us", href: "/#contact" },
+  { label: "Home", href: "/#home", emphasis: false },
+  { label: "Contact us", href: "/#contact", emphasis: true },
+  { label: "About us", href: "/about", emphasis: false },
+  { label: "Events", href: "/#events", emphasis: false },
+  { label: "Community", href: "/#community", emphasis: false },
+  { label: "Membership", href: "/#membership", emphasis: false },
+  { label: "Our people", href: "/#people", emphasis: false },
+  { label: "EC & Pandits", href: leadershipPageMeta.path, emphasis: false },
+  { label: "Facebook", href: "/#connect", emphasis: false },
+  { label: "Visit", href: "/#visit", emphasis: false },
 ] as const;
 
 function splitNameForNav(full: string): { line1: string; line2: string } | null {
@@ -31,6 +31,9 @@ function splitNameForNav(full: string): { line1: string; line2: string } | null 
 
 const linkClass =
   "inline-block rounded-md px-1.5 py-1 text-[0.8125rem] font-medium leading-none text-parchment transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-deep lg:whitespace-nowrap lg:px-2 lg:text-sm";
+
+const contactLinkClass =
+  "inline-flex items-center justify-center rounded-full bg-gold px-3 py-1.5 text-[0.8125rem] font-semibold leading-none text-deep shadow-sm transition hover:bg-saffron focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-deep lg:whitespace-nowrap lg:px-3.5 lg:text-sm";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -143,7 +146,7 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={linkClass}
+                    className={item.emphasis ? contactLinkClass : linkClass}
                     onClick={(e) => onHashNav(e, item.href)}
                   >
                     {item.label}
@@ -199,7 +202,11 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`${linkClass} w-full px-2 py-3 text-base`}
+                  className={
+                    item.emphasis
+                      ? `${contactLinkClass} my-1 w-full px-3 py-3 text-base`
+                      : `${linkClass} w-full px-2 py-3 text-base`
+                  }
                   onClick={(e) => onHashNav(e, item.href, closeMenu)}
                 >
                   {item.label}

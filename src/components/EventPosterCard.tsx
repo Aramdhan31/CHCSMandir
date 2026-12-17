@@ -2,8 +2,13 @@ import type { SiteEventItem } from "@/content/site";
 import { buildIcsDownloadUrl } from "@/lib/events/calendarLinks";
 import { EventImageLightbox } from "@/components/EventImageLightbox";
 
+const linkClass =
+  "inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline";
+
 /** One home-page event poster — same layout for upcoming grid and previous-events panel. */
 export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ended?: boolean }) {
+  const donateHref = ev.donateHref || "/#membership";
+  const donateCta = ev.donateCta || "Membership & donations";
   return (
     <li>
       <article
@@ -69,68 +74,53 @@ export function EventPosterCard({ ev, ended = false }: { ev: SiteEventItem; ende
           </div>
           <h3 className="mt-2 font-display text-lg font-semibold text-deep">{ev.title}</h3>
           {ev.summary ? <p className="mt-1 text-sm text-earth/80">{ev.summary}</p> : null}
-          {!ended && ev.dateIso ? (
-            <div className="mt-auto border-t border-gold/15 pt-5">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-gold-dim">
-                Save to your calendar
-              </p>
-              {(() => {
-                const icsUrl = buildIcsDownloadUrl({
-                  title: ev.title,
-                  dateIso: ev.dateIso,
-                  time: ev.time,
-                  summary: ev.summary,
-                });
-                return icsUrl ? (
+          <div className="mt-auto border-t border-gold/15 pt-5">
+            {!ended && ev.dateIso ? (
+              <>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-gold-dim">
+                  Save to your calendar
+                </p>
+                {(() => {
+                  const icsUrl = buildIcsDownloadUrl({
+                    title: ev.title,
+                    dateIso: ev.dateIso,
+                    time: ev.time,
+                    summary: ev.summary,
+                  });
+                  return icsUrl ? (
+                    <a
+                      href={icsUrl}
+                      className="mt-6 flex w-full items-center justify-center rounded-full bg-deep px-5 py-3.5 text-center text-sm font-semibold text-parchment shadow-sm ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40"
+                    >
+                      Add to calendar
+                    </a>
+                  ) : null;
+                })()}
+                {ev.href && !ev.href.startsWith("/events/ics") && ev.cta ? (
                   <a
-                    href={icsUrl}
-                    className="mt-6 flex w-full items-center justify-center rounded-full bg-deep px-5 py-3.5 text-center text-sm font-semibold text-parchment shadow-sm ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40"
+                    href={ev.href}
+                    target={ev.href.startsWith("http") ? "_blank" : undefined}
+                    rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className={`mt-4 ${linkClass}`}
                   >
-                    Add to calendar
+                    {ev.cta}
                   </a>
-                ) : null;
-              })()}
-              {ev.href && !ev.href.startsWith("/events/ics") && ev.cta ? (
-                <a
-                  href={ev.href}
-                  target={ev.href.startsWith("http") ? "_blank" : undefined}
-                  rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="mt-4 inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
-                >
-                  {ev.cta}
-                </a>
-              ) : null}
-              {ev.donateHref && ev.donateCta ? (
-                <a
-                  href={ev.donateHref}
-                  className="mt-4 inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
-                >
-                  {ev.donateCta}
-                </a>
-              ) : null}
-            </div>
-          ) : !ended && (ev.href && ev.cta || ev.donateHref && ev.donateCta) ? (
-            <div className="mt-auto space-y-2 pt-4">
-              {ev.href && ev.cta ? (
-                <a
-                  href={ev.href}
-                  target={ev.href.startsWith("http") ? "_blank" : undefined}
-                  rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
-                >
-                  {ev.cta}
-                </a>
-              ) : null}
-              {ev.donateHref && ev.donateCta ? (
-                <a
-                  href={ev.donateHref}
-                  className="inline-flex text-sm font-semibold text-gold-dim underline-offset-4 hover:text-deep hover:underline"
-                >
-                  {ev.donateCta}
-                </a>
-              ) : null}
-            </div>
-          ) : null}
+                ) : null}
+              </>
+            ) : !ended && ev.href && ev.cta ? (
+              <a
+                href={ev.href}
+                target={ev.href.startsWith("http") ? "_blank" : undefined}
+                rel={ev.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className={linkClass}
+              >
+                {ev.cta}
+              </a>
+            ) : null}
+            <a href={donateHref} className={`mt-4 ${linkClass}`}>
+              {donateCta}
+            </a>
+          </div>
         </div>
       </article>
     </li>

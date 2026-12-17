@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventImageLightbox } from "@/components/EventImageLightbox";
 import { communityProgrammes, visit } from "@/content/site";
+import { buildIcsDownloadUrl } from "@/lib/events/calendarLinks";
 
 /** Turn donation wording into a link to the membership & donations section. */
 function withDonationLinks(text: string): ReactNode {
@@ -82,14 +83,39 @@ export function CommunityProgrammesSection() {
                 {featured.detail}
               </p>
               {"body" in featured && featured.body
-                ? featured.body.map((line) => (
-                    <p
-                      key={line}
-                      className="mt-3 text-base leading-relaxed text-earth"
-                      data-nosnippet
-                    >
-                      {withDonationLinks(line)}
-                    </p>
+                ? featured.body.map((line, index) => (
+                    <div key={line}>
+                      <p className="mt-3 text-base leading-relaxed text-earth" data-nosnippet>
+                        {withDonationLinks(line)}
+                      </p>
+                      {index === 0 && "calendarSessions" in featured && featured.calendarSessions ? (
+                        <div className="mt-5 max-w-xs">
+                          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-gold-dim">
+                            Save to your calendar
+                          </p>
+                          <div className="mt-4 flex flex-col gap-4">
+                            {featured.calendarSessions.map((session) => {
+                              const href = buildIcsDownloadUrl({
+                                title: featured.title,
+                                dateIso: session.dateIso,
+                                time: session.time,
+                                summary: session.summary,
+                              });
+                              if (!href) return null;
+                              return (
+                                <a
+                                  key={session.dateIso}
+                                  href={href}
+                                  className="flex w-full items-center justify-center rounded-full bg-deep px-5 py-3 text-center text-sm font-semibold text-parchment shadow-sm ring-1 ring-parchment/15 transition hover:bg-deep/90 hover:ring-gold/40"
+                                >
+                                  {session.label}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
                   ))
                 : null}
             </div>

@@ -66,12 +66,20 @@ export function HeroSection() {
                 {hero.quoteCitation}
               </cite>
             </blockquote>
-            <a
-              href={hero.primaryCtaHash}
-              className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron sm:mt-7 sm:w-auto lg:mt-8"
-            >
-              {hero.primaryCtaLabel}
-            </a>
+            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap lg:mt-8">
+              <a
+                href={hero.primaryCtaHash}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep shadow-lg transition hover:bg-saffron sm:w-auto"
+              >
+                {hero.primaryCtaLabel}
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-gold/70 bg-transparent px-6 py-3 text-sm font-semibold text-parchment transition hover:border-gold hover:bg-gold/15 sm:w-auto"
+              >
+                Contact us
+              </a>
+            </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-sm min-w-0 sm:max-w-md lg:mx-0 lg:max-w-none lg:justify-self-end">
